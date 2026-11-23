@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { LEVELSELECT } from './components/level-select/level-select';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, LEVELSELECT],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
