@@ -1,0 +1,202 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: #140806;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.temple-screen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background: #140806 url('/temple_bg.png') center center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2% 1.25rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Smooth radial glow inside each of the three gates */
+.gate-glows {
+  position: absolute;
+  top: 29%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 45%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5.5%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gate-glow {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  mix-blend-mode: screen;
+}
+
+.gate-glow--easy {
+  background: radial-gradient(
+    ellipse 62% 72% at 50% 52%,
+    rgba(165, 240, 175, 0.45) 0%,
+    rgba(255, 205, 105, 0.16) 52%,
+    transparent 76%
+  );
+}
+
+.gate-glow--medium {
+  background: radial-gradient(
+    ellipse 62% 72% at 50% 52%,
+    rgba(255, 212, 110, 0.48) 0%,
+    rgba(235, 155, 55, 0.18) 52%,
+    transparent 76%
+  );
+}
+
+.gate-glow--hard {
+  background: radial-gradient(
+    ellipse 62% 72% at 50% 52%,
+    rgba(255, 120, 68, 0.48) 0%,
+    rgba(195, 45, 25, 0.2) 52%,
+    transparent 76%
+  );
+}
+
+.temple-screen:has(.passage-btn--easy:hover, .passage-btn--easy:focus-visible) .gate-glow--easy,
+.temple-screen:has(.passage-btn--medium:hover, .passage-btn--medium:focus-visible) .gate-glow--medium,
+.temple-screen:has(.passage-btn--hard:hover, .passage-btn--hard:focus-visible) .gate-glow--hard {
+  opacity: 1;
+}
+
+.title-lockup,
+.difficulty-grid,
+.temple-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.title-lockup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+
+/* Larger title lockup */
+.title-img {
+  width: min(1040px, 76vw);
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Pulled upward into the middle band below the title ornament */
+.title-subtitle {
+  margin-top: -4vh;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.75rem, 1.15vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: #e6c78a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(212, 161, 74, 0.22);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Wider spread: pushes EASY further left and HARD further right, MEDIUM stays centered */
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(200px, 285px));
+  justify-content: space-between;
+  align-items: start;
+  width: 85%;
+  max-width: 1320px;
+  margin-top: auto;
+  margin-bottom: 2%;
+}
+
+.passage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.passage-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.passage-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.passage-btn:hover,
+.passage-btn:focus-visible {
+  transform: translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 0 14px rgba(255, 200, 92, 0.55)) brightness(1.08);
+  outline: none;
+}
+
+.passage-btn:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.passage-caption {
+  font-style: italic;
+  font-size: clamp(1.2rem, 1.05vw, 1.2rem);
+  color: #e2cfa9;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  user-select: none;
+  pointer-events: none;
+}
+
+.temple-footer p {
+  font-style: italic;
+  font-size: 1.5rem;
+  color: #d6c3a5;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+@media (max-width: 840px) {
+  .temple-screen {
+    background-size: cover;
+  }
+
+  .gate-glows {
+    display: none;
+  }
+
+  .title-img {
+    width: min(620px, 92vw);
+  }
+
+  .title-subtitle {
+    margin-top: -2.7vh;
+    letter-spacing: 0.22em;
+    font-size: 0.8rem;
+  }
+
+  .difficulty-grid {
+    grid-template-columns: minmax(220px, 300px);
+    justify-content: center;
+    gap: 1.25rem;
+    width: 100%;
+    margin-bottom: 2.5rem;
+  }
+}

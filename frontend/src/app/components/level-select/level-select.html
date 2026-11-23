@@ -1,1 +1,54 @@
-<p>level-select works!</p>
+<main class="temple-screen">
+  <div class="gate-glows" aria-hidden="true">
+    <div class="gate-glow gate-glow--easy"></div>
+    <div class="gate-glow gate-glow--medium"></div>
+    <div class="gate-glow gate-glow--hard"></div>
+  </div>
+
+  <header class="title-lockup">
+    <img src="/title.png" alt="The Labyrinth of Alexandria" class="title-img" draggable="false" />
+    <p class="title-subtitle">CHOOSE YOUR DIFFICULTY</p>
+  </header>
+
+  <section class="difficulty-grid" aria-label="Difficulty selection">
+    <div class="passage-item passage-item--easy">
+      <button
+        type="button"
+        class="passage-btn passage-btn--easy"
+        value="easy"
+        aria-label="Easy: The Explorer"
+      >
+        <img src="/btn-easy.png" alt="I · The Explorer — Easy" draggable="false" />
+      </button>
+      <p class="passage-caption">The Explorer Level.</p>
+    </div>
+
+    <div class="passage-item passage-item--medium">
+      <button
+        type="button"
+        class="passage-btn passage-btn--medium"
+        value="medium"
+        aria-label="Medium: The Adventurer"
+      >
+        <img src="/btn-medium.png" alt="II · The Adventurer — Medium" draggable="false" />
+      </button>
+      <p class="passage-caption">The Adventurer Level.</p>
+    </div>
+
+    <div class="passage-item passage-item--hard">
+      <button
+        type="button"
+        class="passage-btn passage-btn--hard"
+        value="hard"
+        aria-label="Hard: The Fearless"
+      >
+        <img src="/btn-hard.png" alt="III · The Fearless — Hard" draggable="false" />
+      </button>
+      <p class="passage-caption">The Fearless Level.</p>
+    </div>
+  </section>
+
+  <footer class="temple-footer">
+    <p>A Game To Test Your Potential.</p>
+  </footer>
+</main>
