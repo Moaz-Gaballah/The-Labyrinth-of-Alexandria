@@ -6,7 +6,7 @@
   </div>
 
   <header class="title-lockup">
-    <img src="/title.png" alt="The Labyrinth of Alexandria" class="title-img" draggable="false" />
+    <img src="/landing_page/title.png" alt="The Labyrinth of Alexandria" class="title-img" draggable="false" />
     <p class="title-subtitle">CHOOSE YOUR DIFFICULTY</p>
   </header>
 
@@ -17,8 +17,9 @@
         class="passage-btn passage-btn--easy"
         value="easy"
         aria-label="Easy: The Explorer"
+        (mouseenter)="playHoverSound()"
       >
-        <img src="/btn-easy.png" alt="I · The Explorer — Easy" draggable="false" />
+        <img src="/landing_page/btn-easy.png" alt="Easy" draggable="false" />
       </button>
       <p class="passage-caption">The Explorer Level.</p>
     </div>
@@ -29,8 +30,9 @@
         class="passage-btn passage-btn--medium"
         value="medium"
         aria-label="Medium: The Adventurer"
+        (mouseenter)="playHoverSound()"
       >
-        <img src="/btn-medium.png" alt="II · The Adventurer — Medium" draggable="false" />
+        <img src="/landing_page/btn-medium.png" alt="Medium" draggable="false" />
       </button>
       <p class="passage-caption">The Adventurer Level.</p>
     </div>
@@ -41,8 +43,9 @@
         class="passage-btn passage-btn--hard"
         value="hard"
         aria-label="Hard: The Fearless"
+        (mouseenter)="playHoverSound()"
       >
-        <img src="/btn-hard.png" alt="III · The Fearless — Hard" draggable="false" />
+        <img src="/landing_page/btn-hard.png" alt="Hard" draggable="false" />
       </button>
       <p class="passage-caption">The Fearless Level.</p>
     </div>
@@ -50,5 +53,23 @@
 
   <footer class="temple-footer">
     <p>A Game To Test Your Potential.</p>
+    <audio #bgm src="/landing_page/bg-soundtrack.mp3" preload="auto" hidden loop></audio>
+    <!-- <audio #hoverSfx src="/landing_page/hover.wav" preload="auto" hidden></audio> -->
+
+    <button
+      type="button"
+      class="speaker-btn"
+      [class.is-muted]="!isPlaying()"
+      [attr.aria-label]="isPlaying() ? 'Mute background music' : 'Play background music'"
+      [attr.aria-pressed]="isPlaying()"
+      (click)="speaker_toggle()"
+    >
+      <img
+        [src]="isPlaying() ? '/landing_page/speaker-on.png' : '/landing_page/speaker-off.png'"
+        class="speaker-img"
+        alt=""
+        draggable="false"
+      />
+    </button>
   </footer>
 </main>
