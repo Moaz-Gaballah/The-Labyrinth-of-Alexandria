@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { GameStateDto } from '../../Mock/game-model';
 
 @Component({
   imports: [],
@@ -7,4 +8,7 @@ import { Component } from '@angular/core';
   templateUrl: './maze-board.html',
 })
 export class MAZEBOARD {
+  state = input<GameStateDto>()
+
+  
 }

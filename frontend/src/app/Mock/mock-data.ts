@@ -1,4 +1,4 @@
-import { CellType, GameStateDto } from '../Mock/game-model';
+import { CellType, GameStateDto } from './game-model';
 
 // Short names so the grid below is easy to read
 const W: CellType = 'WALL';

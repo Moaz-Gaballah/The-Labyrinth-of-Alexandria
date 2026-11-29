@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LEVELSELECT } from './components/level-select/level-select';
 import { MAZEBOARD } from './components/maze-board/maze-board';
+import {GameStateDto} from './Mock/game-model';
+import {MOCK_STATE} from './Mock/mock-data';
 
 @Component({
   imports: [RouterOutlet, LEVELSELECT, MAZEBOARD],
@@ -11,4 +13,5 @@ import { MAZEBOARD } from './components/maze-board/maze-board';
 })
 export class App {
   protected readonly title = signal('frontend');
+  state: GameStateDto = MOCK_STATE
 }
