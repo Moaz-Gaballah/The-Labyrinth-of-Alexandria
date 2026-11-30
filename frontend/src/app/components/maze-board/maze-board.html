@@ -4,6 +4,15 @@
       @for (cell of row; track $index; let y = $index) {
         <div class="cell">
           <img src="/Maze/{{ cell }}.svg" />
+          @if (hasGem(x, y)) {
+            <img class="layer" src="/Maze/GEM.svg" alt="" />
+          }
+          @if (isEnemy(x, y)) {
+            <img class="layer" src="/Maze/GUARDIAN.svg" alt="" />
+          }
+          @if (isHero(x, y)) {
+            <img class="layer" src="/Maze/PLAYER.svg" alt="" />
+          }
         </div>
       }
     }

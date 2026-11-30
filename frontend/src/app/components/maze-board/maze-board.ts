@@ -10,7 +10,18 @@ import { GameStateDto } from '../../Mock/game-model';
 export class MAZEBOARD {
   state = input<GameStateDto>()
 
-  isWall(x: number, y: number): boolean {
-  return this.state()?.maze.cells[y]?.[x] === 'WALL';
-}
+  hasGem(x:number, y:number) : boolean
+  {
+    return !!this.state()?.gems.some(g => g.x == x && g.y == y) // the !! to convert any state to bolean !!undefined = false
+  }
+
+  isEnemy(x:number, y:number): boolean
+  {
+    return !!this.state()?.enemies.some(g => g.x == x && g.y == y)
+  }
+
+  isHero(x:number, y:number): boolean
+  {
+    return this.state()?.hero.x == x && this.state()?.hero.y == y
+  }
 }
