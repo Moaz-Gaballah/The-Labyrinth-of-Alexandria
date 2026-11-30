@@ -6,15 +6,12 @@
 .page {
      display: flex;
      justify-content: center;
-     align-items: center;
-     height: 100vh;
+     align-items: center;   
+     min-height: 100vh;
 }
 .board {
-
-     width: 384px;
-     height: 384px;
      display: grid;
-     grid-template-columns: repeat(8, 1fr);
+     grid-template-columns: repeat(15, 1fr);
 }
 
 .cell {
