@@ -1,0 +1,5 @@
+package com.alexu.cse223.labyrinth.domain.events;
+
+public interface GameEventListener {
+    void onEvent(GameEvent event);
+}
