@@ -1,0 +1,31 @@
+* {
+     margin: 0;
+     padding: 0;
+}
+
+.page {
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     height: 100vh;
+}
+.board {
+
+     width: 384px;
+     height: 384px;
+     display: grid;
+     grid-template-columns: repeat(8, 1fr);
+}
+
+.cell {
+     width: 48px;
+     height: 48px;
+     background-image: url("/Maze/FlOOR.svg");  
+     background-size: cover;   
+}
+
+.board .cell img {
+     width: 48px;
+     height: 48px;
+     display: block;
+}

@@ -3,7 +3,7 @@ import { CellType, GameStateDto } from './game-model';
 // Short names so the grid below is easy to read
 const W: CellType = 'WALL';
 const F: CellType = 'FLOOR';
-const N: CellType = 'ENTRANCE';
+const N: CellType = 'EXIT';
 const X: CellType = 'EXIT';
 const O: CellType = 'WELL';
 const L: CellType = 'LOOPHOLE';

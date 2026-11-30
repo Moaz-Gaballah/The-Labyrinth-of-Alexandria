@@ -10,5 +10,7 @@ import { GameStateDto } from '../../Mock/game-model';
 export class MAZEBOARD {
   state = input<GameStateDto>()
 
-  
+  isWall(x: number, y: number): boolean {
+  return this.state()?.maze.cells[y]?.[x] === 'WALL';
+}
 }
