@@ -1,1 +1,59 @@
+<div class="hud">
 
+  <!-- 1. Banner, only when the game is finished -->
+  @if (hud.status !== 'PLAYING') {
+    <div class="banner" [class.won]="hud.status === 'WON'" [class.lost]="hud.status === 'LOST'">
+      <span>Game over</span>
+      <span class="result">{{ hud.status }}</span>
+    </div>
+  }
+
+  <!-- 2. Lives -->
+  <section class="lives-block">
+    <div class="row">
+      <span class="label">Lives</span>
+      <span class="muted">{{ hud.lives }} / {{ hud.maxLives }}</span>
+    </div>
+    <div class="hearts">
+      @for (full of heartLives; track $index) {
+        <img class="heart" [src]="full ? '/HUD/filled-heart.svg' : '/HUD/empty-heart.svg'" alt="" />
+      }
+    </div>
+  </section>
+
+  <!-- 3. Compass + direction text -->
+  <section class="compass-block">
+    <div class="compass">
+      <img class="dial" src="/HUD/dial.svg" alt="" />
+      <img class="arrow" src="/HUD/arrow.svg" alt="nearest exit"
+           [style.transform]="'rotate(' + (hud.bearingDegrees - 90) + 'deg)'" />
+    </div>
+    <div class="exit-info">
+      <span class="label">Nearest exit</span>
+      <span class="direction">{{ directionLabel }}</span>
+      <span class="muted small">{{ bearingText }}</span>
+    </div>
+  </section>
+
+  <!-- 4. Position and turn -->
+  <section class="stats">
+    <div class="stat">
+      <span class="label">Position</span>
+      <span class="value">(x: {{ hud.position.x }}, y: {{ hud.position.y }})</span>
+    </div>
+    <div class="stat right">
+      <span class="label">Turn</span>
+      <span class="value">{{ hud.turn }}</span>
+    </div>
+  </section>
+
+  <!-- 5. Gems -->
+  <div class="gems">
+    <img src="/HUD/gem.svg" alt="" />
+    <span>Gems collected: {{ hud.gemsCollected }}</span>
+  </div>
+
+  <!-- 6. Level -->
+  <div class="level">Level: {{ levelText }}</div>
+
+</div>
