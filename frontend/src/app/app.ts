@@ -4,9 +4,10 @@ import { LEVELSELECT } from './components/level-select/level-select';
 import { MAZEBOARD } from './components/maze-board/maze-board';
 import {GameStateDto} from './Mock/game-model';
 import {MOCK_STATE} from './Mock/mock-data';
+import { HUD } from './components/hud/hud';
 
 @Component({
-  imports: [RouterOutlet, LEVELSELECT, MAZEBOARD],
+  imports: [RouterOutlet, LEVELSELECT, MAZEBOARD, HUD],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
