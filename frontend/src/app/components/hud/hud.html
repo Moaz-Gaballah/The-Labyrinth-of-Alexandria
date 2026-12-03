@@ -1,5 +1,4 @@
 <div class="hud">
-
   <!-- 1. Banner, only when the game is finished -->
   @if (hud.status !== 'PLAYING') {
     <div class="banner" [class.won]="hud.status === 'WON'" [class.lost]="hud.status === 'LOST'">
@@ -25,8 +24,12 @@
   <section class="compass-block">
     <div class="compass">
       <img class="dial" src="/HUD/dial.svg" alt="" />
-      <img class="arrow" src="/HUD/arrow.svg" alt="nearest exit"
-           [style.transform]="'rotate(' + (hud.bearingDegrees - 90) + 'deg)'" />
+      <img
+        class="arrow"
+        src="/HUD/arrow.svg"
+        alt="nearest exit"
+        [style.transform]="'rotate(' + (hud.bearingDegrees - 45) + 'deg)'"
+      />
     </div>
     <div class="exit-info">
       <span class="label">Nearest exit</span>
@@ -55,5 +58,4 @@
 
   <!-- 6. Level -->
   <div class="level">Level: {{ levelText }}</div>
-
 </div>
