@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import {GameOverData, MOCK_GAME_OVER} from '../../Mock/game-over-data'
 
 @Component({
   imports: [],
@@ -7,4 +8,7 @@ import { Component } from '@angular/core';
   templateUrl: './game-over.html',
 })
 export class GAMEOVER {
+  gameOver : GameOverData = MOCK_GAME_OVER;
+
+  
 }
