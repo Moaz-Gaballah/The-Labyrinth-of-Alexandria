@@ -13,9 +13,23 @@
      background-position: center;
      background-repeat: no-repeat;
 }
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  align-items: center;
+  gap: 24px;
+}
 .board {
      display: grid;
      grid-template-columns: repeat(15, 1fr);
+     flex-shrink: 0;
+}
+
+app-hud {
+  display: block;   /* custom tags are inline by default, so width is ignored without this */
+  width: 260px;
+ 
 }
 
 .cell {

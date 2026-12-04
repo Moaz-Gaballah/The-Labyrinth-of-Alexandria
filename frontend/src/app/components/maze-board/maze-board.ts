@@ -1,9 +1,10 @@
 import { Component, input } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
 import {MOCK_STATE} from '../../Mock/mock-data'
+import { HUD } from '../hud/hud';
 
 @Component({
-  imports: [],
+  imports: [HUD],
   selector: 'app-maze-board',
   styleUrl: './maze-board.css',
   templateUrl: './maze-board.html',

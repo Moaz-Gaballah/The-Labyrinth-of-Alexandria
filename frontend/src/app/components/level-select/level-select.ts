@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [],
@@ -11,6 +12,12 @@ export class LEVELSELECT implements AfterViewInit, OnDestroy {
   @ViewChild('hoverSfx') hoverSfx!: ElementRef<HTMLAudioElement>;
 
   isPlaying = signal(false);
+
+  private router = inject(Router);
+
+chooseLevel(level: 'EASY' | 'MEDIUM' | 'HARD') {
+  this.router.navigate(['/game'], { queryParams: { level } });
+}
 
   private startOnFirstClick = () => {
     const audio = this.bgm?.nativeElement;

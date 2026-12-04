@@ -17,6 +17,7 @@
         class="passage-btn passage-btn--easy"
         value="easy"
         aria-label="Easy: The Explorer"
+        (click)="chooseLevel('EASY')"
         (mouseenter)="playHoverSound()"
       >
         <img src="/landing_page/btn-easy.png" alt="Easy" draggable="false" />
@@ -30,6 +31,7 @@
         class="passage-btn passage-btn--medium"
         value="medium"
         aria-label="Medium: The Adventurer"
+        (click)="chooseLevel('MEDIUM')"
         (mouseenter)="playHoverSound()"
       >
         <img src="/landing_page/btn-medium.png" alt="Medium" draggable="false" />
@@ -44,6 +46,7 @@
         value="hard"
         aria-label="Hard: The Fearless"
         (mouseenter)="playHoverSound()"
+        (click)="chooseLevel('HARD')"
       >
         <img src="/landing_page/btn-hard.png" alt="Hard" draggable="false" />
       </button>
