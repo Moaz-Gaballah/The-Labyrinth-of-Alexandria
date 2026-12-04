@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
+import {MOCK_STATE} from '../../Mock/mock-data'
 
 @Component({
   imports: [],
@@ -8,20 +9,20 @@ import { GameStateDto } from '../../Mock/game-model';
   templateUrl: './maze-board.html',
 })
 export class MAZEBOARD {
-  state = input<GameStateDto>()
+  state = MOCK_STATE;
 
   hasGem(x:number, y:number) : boolean
   {
-    return !!this.state()?.gems.some(g => g.x == x && g.y == y) // the !! to convert any state to bolean !!undefined = false
+    return !!this.state.gems.some(g => g.x == x && g.y == y) // the !! to convert any state to bolean !!undefined = false
   }
 
   isEnemy(x:number, y:number): boolean
   {
-    return !!this.state()?.enemies.some(g => g.x == x && g.y == y)
+    return !!this.state.enemies.some(g => g.x == x && g.y == y)
   }
 
   isHero(x:number, y:number): boolean
   {
-    return this.state()?.hero.x == x && this.state()?.hero.y == y
+    return this.state.hero.x == x && this.state.hero.y == y
   }
 }

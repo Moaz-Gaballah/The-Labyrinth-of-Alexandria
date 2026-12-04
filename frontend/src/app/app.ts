@@ -15,5 +15,4 @@ import { GAMEOVER } from './components/game-over/game-over';
 })
 export class App {
   protected readonly title = signal('frontend');
-  state: GameStateDto = MOCK_STATE
 }
