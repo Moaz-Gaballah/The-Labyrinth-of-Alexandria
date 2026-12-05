@@ -97,6 +97,22 @@ footer {
   text-shadow: 0 1px 4px #000;
 }
 
+.error {
+  position: relative;
+  z-index: 2;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(11px, 1.6dvh, 14px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ff8a75;
+  background: rgba(35, 8, 6, 0.85);
+  border: 1px solid rgba(255, 120, 90, 0.55);
+  border-radius: 4px;
+  text-shadow: 0 1px 4px #000;
+}
+
 /* ---------- levels ---------- */
 .levels {
   display: grid;

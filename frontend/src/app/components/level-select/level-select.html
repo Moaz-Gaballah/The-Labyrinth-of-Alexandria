@@ -1,8 +1,14 @@
 <main class="screen">
+
+
   <!-- one glow behind each gate, lit while its button is hovered -->
   <div class="gates" aria-hidden="true">
     @for (level of levels; track level.id) {
-      <div class="glow" [class]="'glow ' + level.id.toLowerCase()" [class.on]="hovered() === level.id"></div>
+      <div
+        class="glow"
+        [class]="'glow ' + level.id.toLowerCase()"
+        [class.on]="hovered() === level.id"
+      ></div>
     }
   </div>
 
@@ -10,15 +16,19 @@
     <img src="/landing_page/title.png" alt="The Labyrinth of Alexandria" draggable="false" />
   </header>
   <input
-  class="name"
-  type="text"
-  maxlength="20"
-  placeholder="Enter your name"
-  aria-label="Player name"
-  [value]="playerName()"
-  (input)="onName($event)"
-/>
+    class="name"
+    type="text"
+    maxlength="20"
+    placeholder="Enter your name"
+    aria-label="Player name"
+    [value]="playerName()"
+    (input)="onName($event)"
+  />
 
+    @if (game.error(); as err) {
+    <p class="error">{{ err }}</p>
+  }
+  
 
   <section class="levels">
     @for (level of levels; track level.id) {

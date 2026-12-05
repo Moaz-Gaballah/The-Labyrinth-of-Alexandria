@@ -10,7 +10,7 @@ type Level = 'EASY' | 'MEDIUM' | 'HARD';
 })
 export class LEVELSELECT implements OnInit{
   private router = inject(Router);
-  private game = inject(GameService);
+  game = inject(GameService);
   mazeId = signal('');
   playerName = signal('');
 
