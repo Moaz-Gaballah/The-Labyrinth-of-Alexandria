@@ -36,7 +36,6 @@
 }
 .board {
      display: grid;
-     grid-template-columns: repeat(15, 1fr);
      flex-shrink: 0;
 }
 

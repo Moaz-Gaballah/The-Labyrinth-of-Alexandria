@@ -4,7 +4,7 @@
       @if (game.error()) {
         <div class="error">{{ game.error() }}</div>
       }
-      <div class="board">
+      <div class="board" [style.grid-template-columns]="'repeat(' + s.maze.width + ', 48px)'">
         @for (row of s.maze.cells; track $index; let y = $index) {
           @for (cell of row; track $index; let x = $index) {
             <div class="cell">
