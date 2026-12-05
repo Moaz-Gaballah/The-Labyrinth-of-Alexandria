@@ -1,7 +1,7 @@
 import { Service } from '@angular/core';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { EMPTY, Observable, Subject, catchError, tap } from 'rxjs';
+import { EMPTY, Observable, Subject, Subscription, catchError, tap } from 'rxjs';
 import { Direction, DomainEventDto, GameStateDto, HudDto, MazeSummaryDto,
          MoveResponse, StartGameRequest } from '../models/game-model';
 
@@ -16,7 +16,8 @@ export class GameService {
      readonly hud = signal<HudDto | null>(null);
      readonly error = signal<string | null>(null);
      readonly playerName = signal('');
-     readonly events$ = new Subject<DomainEventDto>(); 
+     readonly events$ = new Subject<DomainEventDto>();
+     private hudSub?: Subscription; 
 
      loadMaze(): Observable<MazeSummaryDto[]>
      {
@@ -53,7 +54,8 @@ export class GameService {
      private apply(s: GameStateDto) {
           this.state.set(s);
           this.error.set(null);
-          this.http.get<HudDto>(`${this.api}/games/${s.gameId}/hud`)
+          this.hudSub?.unsubscribe();
+          this.hudSub = this.http.get<HudDto>(`${this.api}/games/${s.gameId}/hud`)
                .subscribe({ next: h => this.hud.set(h), error: e => this.fail(e).subscribe() });
      }
 
