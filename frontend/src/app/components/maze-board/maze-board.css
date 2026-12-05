@@ -41,7 +41,7 @@
 
 app-hud {
   display: block;   /* custom tags are inline by default, so width is ignored without this */
-  width: 260px;
+  width: 300px;
  
 }
 
