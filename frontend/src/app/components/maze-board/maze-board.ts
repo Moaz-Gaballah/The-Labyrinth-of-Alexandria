@@ -1,7 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component, effect, HostListener, inject, input } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
 import {MOCK_STATE} from '../../Mock/mock-data'
 import { HUD } from '../hud/hud';
+import { GameService } from '../../Services/game-service';
+import { Router } from '@angular/router';
+import { Direction } from '../../models/game-model';
 
 @Component({
   imports: [HUD],
@@ -10,20 +13,38 @@ import { HUD } from '../hud/hud';
   templateUrl: './maze-board.html',
 })
 export class MAZEBOARD {
-  state = MOCK_STATE;
+  game = inject(GameService);
+  private router = inject(Router);
+  state = this.game.state;
+
+  constructor() {
+    if (!this.state()) this.router.navigate(['/']);       
+    effect(() => {                                          
+      const s = this.state();
+      if (s && s.status !== 'PLAYING') setTimeout(() => this.router.navigate(['/game-over']), 1200);
+    });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKey(e: KeyboardEvent) {
+    const map: Record<string, Direction> =
+      { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT' };
+    const dir = map[e.key];
+    if (dir) { e.preventDefault(); this.game.move(dir).subscribe(); }
+  }
 
   hasGem(x:number, y:number) : boolean
   {
-    return !!this.state.gems.some(g => g.x == x && g.y == y) // the !! to convert any state to bolean !!undefined = false
+    return !!this.state()?.gems.some(g => g.x == x && g.y == y) // the !! to convert any state to bolean !!undefined = false
   }
 
   isEnemy(x:number, y:number): boolean
   {
-    return !!this.state.enemies.some(g => g.x == x && g.y == y)
+    return !!this.state()?.enemies.some(g => g.x == x && g.y == y)
   }
 
   isHero(x:number, y:number): boolean
   {
-    return this.state.hero.x == x && this.state.hero.y == y
+    return this.state()?.hero.x == x && this.state()?.hero.y == y
   }
 }

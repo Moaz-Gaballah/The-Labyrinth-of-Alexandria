@@ -1,23 +1,28 @@
 <div class="page">
   <div class="layout">
-  <div class="board">
-    @for (row of state.maze.cells; track $index; let x = $index) {
-      @for (cell of row; track $index; let y = $index) {
-        <div class="cell">
-          <img src="/Maze/{{ cell }}.svg" />
-          @if (hasGem(x, y)) {
-            <img class="layer" src="/Maze/GEM.svg" alt="" />
-          }
-          @if (isEnemy(x, y)) {
-            <img class="layer" src="/Maze/GUARDIAN.svg" alt="" />
-          }
-          @if (isHero(x, y)) {
-            <img class="layer" src="/Maze/PLAYER.svg" alt="" />
-          }
-        </div>
+    @if (state(); as s) {
+      @if (game.error()) {
+        <div class="error">{{ game.error() }}</div>
       }
+      <div class="board">
+        @for (row of s.maze.cells; track $index; let y = $index) {
+          @for (cell of row; track $index; let x = $index) {
+            <div class="cell">
+              <img src="/Maze/{{ cell }}.svg" />
+              @if (hasGem(x, y)) {
+                <img class="layer" src="/Maze/GEM.svg" alt="" />
+              }
+              @if (isEnemy(x, y)) {
+                <img class="layer" src="/Maze/GUARDIAN.svg" alt="" />
+              }
+              @if (isHero(x, y)) {
+                <img class="layer" src="/Maze/PLAYER.svg" alt="" />
+              }
+            </div>
+          }
+        }
+      </div>
     }
-    </div>
     <app-hud></app-hud>
   </div>
 </div>
