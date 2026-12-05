@@ -5,18 +5,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Spring configuration exposing the {@link GameRegistry} singleton as a managed bean.
+ * Spring configuration exposing domain beans.
  */
 @Configuration
 public class LabyrinthConfig {
 
     /**
-     * Exposes the shared {@link GameRegistry#getInstance()} singleton to Spring DI.
-     *
-     * @return the {@link GameRegistry} singleton instance
+     * Exposes the {@link GameRegistry} singleton as a Spring bean.
      */
     @Bean
     public GameRegistry gameRegistry() {
-        return GameRegistry.getInstance();
+        // TODO: return GameRegistry.getInstance()
+        throw new UnsupportedOperationException();
     }
 }

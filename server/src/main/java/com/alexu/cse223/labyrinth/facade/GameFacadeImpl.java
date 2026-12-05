@@ -12,30 +12,14 @@ import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 /**
- * Default {@link GameFacade} implementation coordinating {@link GameEngine},
- * {@link GameRepository}, {@link HudProjector}, {@link LevelRegistry}, and {@link GameRegistry}.
+ * {@link GameFacade} implementation coordinating domain engine, repository,
+ * HUD projector, level registry, and game registry.
  */
 @Service
 public class GameFacadeImpl implements GameFacade {
 
-    private final GameEngine gameEngine;
-    private final GameRepository gameRepository;
-    private final HudProjector hudProjector;
-    private final LevelRegistry levelRegistry;
-    private final GameRegistry gameRegistry;
-
-    /**
-     * Constructs the facade with its required domain collaborators.
-     *
-     * @param gameEngine domain turn engine
-     * @param gameRepository session repository
-     * @param hudProjector event-driven HUD projector
-     * @param levelRegistry registry mapping level ids to enemy strategies
-     * @param gameRegistry singleton registry for live sessions and maze catalogue
-     */
     public GameFacadeImpl(
             GameEngine gameEngine,
             GameRepository gameRepository,
@@ -43,55 +27,48 @@ public class GameFacadeImpl implements GameFacade {
             LevelRegistry levelRegistry,
             GameRegistry gameRegistry
     ) {
-        this.gameEngine = gameEngine;
-        this.gameRepository = gameRepository;
-        this.hudProjector = hudProjector;
-        this.levelRegistry = levelRegistry;
-        this.gameRegistry = gameRegistry;
+        // TODO: store injected collaborators
     }
 
     @Override
     public String startGame(String playerName, String mazeId, String levelId, Long seed) {
-        // Validate levelId via levelRegistry.get(levelId) and assemble GameState via Member A's builder/factory.
-        throw new UnsupportedOperationException("startGame pending Member A maze/builder implementation");
+        // TODO: validate inputs/levelId, build Maze & GameState, save to repository, return gameId
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public GameState move(String gameId, Direction direction) {
-        GameState current = getGame(gameId);
-        gameEngine.move(current, direction);
-        return gameRepository.save(gameId, current);
+        // TODO: load game (404 if missing), call gameEngine.move(state, direction), save and return state
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public GameState getGame(String gameId) {
-        return gameRepository.findById(gameId)
-                .orElseThrow(() -> new NoSuchElementException("Game not found: " + gameId));
+        // TODO: fetch game from repository or throw NoSuchElementException if missing
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public HudState getHud(String gameId) {
-        getGame(gameId);
-        return hudProjector.state();
+        // TODO: verify game exists, then return projected HudState from hudProjector
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public GameState restart(String gameId) {
-        getGame(gameId);
-        // Re-initialize GameState using the session's original mazeId, levelId, and seed.
-        throw new UnsupportedOperationException("restart pending Member A maze/builder implementation");
+        // TODO: verify game exists, reset GameState with original maze/level/seed, save and return
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public void deleteGame(String gameId) {
-        if (!gameRepository.existsById(gameId)) {
-            throw new NoSuchElementException("Game not found: " + gameId);
-        }
-        gameRepository.deleteById(gameId);
+        // TODO: verify game exists (throw if missing), then delete from repository
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public List<MazeInfo> listMazes() {
-        return gameRegistry.listMazes();
+        // TODO: return available mazes from gameRegistry
+        throw new UnsupportedOperationException();
     }
 }

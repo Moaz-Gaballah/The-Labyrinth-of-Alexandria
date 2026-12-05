@@ -4,85 +4,71 @@ import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Thread-safe Singleton holding live game sessions and the shipped maze catalogue.
- * Implements the GoF Singleton pattern with a private constructor and double-checked locking.
  */
 public final class GameRegistry implements GameRepository {
 
     private static volatile GameRegistry instance;
 
-    private final Map<String, GameState> sessions = new ConcurrentHashMap<>();
-    private final List<MazeInfo> mazes = new CopyOnWriteArrayList<>();
-
     private GameRegistry() {
     }
 
     /**
-     * Returns the single shared {@link GameRegistry} instance.
-     *
-     * @return singleton instance
+     * Returns the single shared {@link GameRegistry} instance (thread-safe).
      */
     public static GameRegistry getInstance() {
-        if (instance == null) {
-            synchronized (GameRegistry.class) {
-                if (instance == null) {
-                    instance = new GameRegistry();
-                }
-            }
-        }
-        return instance;
+        // TODO: implement thread-safe singleton initialization
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public GameState save(String gameId, GameState state) {
-        sessions.put(gameId, state);
-        return state;
+        // TODO: store or update the game session under gameId and return it
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public Optional<GameState> findById(String gameId) {
-        return Optional.ofNullable(sessions.get(gameId));
+        // TODO: return Optional containing the session for gameId, or empty if absent
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public boolean existsById(String gameId) {
-        return sessions.containsKey(gameId);
+        // TODO: return true if a session exists for gameId
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public void deleteById(String gameId) {
-        sessions.remove(gameId);
+        // TODO: remove the session for gameId
+        throw new UnsupportedOperationException();
     }
 
     /**
      * Registers maze metadata into the catalogue.
-     *
-     * @param mazeInfo maze descriptor to register
      */
     public void registerMaze(MazeInfo mazeInfo) {
-        mazes.add(mazeInfo);
+        // TODO: add mazeInfo to the catalogue
+        throw new UnsupportedOperationException();
     }
 
     /**
      * Returns an unmodifiable snapshot of registered mazes.
-     *
-     * @return list of available {@link MazeInfo}
      */
     public List<MazeInfo> listMazes() {
-        return List.copyOf(mazes);
+        // TODO: return an unmodifiable list of registered MazeInfo entries
+        throw new UnsupportedOperationException();
     }
 
     /**
-     * Clears all live sessions and registered mazes (intended for unit test isolation).
+     * Clears all live sessions and registered mazes (for test isolation).
      */
     public void clear() {
-        sessions.clear();
-        mazes.clear();
+        // TODO: clear stored sessions and registered mazes
+        throw new UnsupportedOperationException();
     }
 }

@@ -1,6 +1,5 @@
 package com.alexu.cse223.labyrinth;
 
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
@@ -11,10 +10,9 @@ public class LabyrinthApplication {
 
     /**
      * Launches the Spring Boot application.
-     *
-     * @param args command-line arguments
      */
     public static void main(String[] args) {
-        SpringApplication.run(LabyrinthApplication.class, args);
+        // TODO: SpringApplication.run(LabyrinthApplication.class, args)
+        throw new UnsupportedOperationException();
     }
 }
