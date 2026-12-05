@@ -19,6 +19,8 @@ export class LEVELSELECT implements OnInit{
     this.game.loadMaze().subscribe(m => this.mazeId.set(m[0]?.id ?? ''));
   }
 
+  ngOnDestroy() { this.bgm.nativeElement.pause(); }
+
   chooseLevel(level: Level) {
     this.game.startGame({ playerName: this.playerName(), mazeId: this.mazeId(), level })
       .subscribe(() => this.router.navigate(['/game']));
