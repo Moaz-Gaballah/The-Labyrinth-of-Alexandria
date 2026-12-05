@@ -13,6 +13,10 @@ export class GAMEOVER {
   game = inject(GameService);
   private router = inject(Router);
 
+  constructor() {
+    if (!this.game.state()) this.router.navigate(['/']);
+  }
+
   get gameOver() {
     const s = this.game.state()!;
     return {
