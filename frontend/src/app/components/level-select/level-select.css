@@ -72,6 +72,21 @@ footer {
   display: block;
   width: min(700px, 90vw, 80dvh);
 }
+
+/* Only move the input field up into the empty bottom space of title.png */
+.name {
+  position: relative;
+  z-index: 2;
+  margin-top: -4dvh; 
+  width: min(240px, 70vw);
+  padding: 2px 10px;
+  background: rgba(20, 8, 6, 0.85);
+  border: 1px solid #e6c78a;
+  border-radius: 4px;
+  color: #e6d5b3;
+  font-family: 'Cinzel', serif;
+  text-align: center;
+}
 .title p {
   margin: 0;
   font-family: 'Cinzel', serif;
@@ -163,17 +178,26 @@ footer p {
   .gates {
     display: none;
   }
+  .title img {
+    width: min(440px, 82vw);
+  }
+  .name {
+    margin-top: 8px;
+    width: min(220px, 65vw);
+    padding: 6px 10px;
+    font-size: 13px;
+  }
   .levels {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
     width: auto;
-    margin: 24px 0;
+    margin: 16px 0;
     transform: none;
   }
   .level button {
-    width: min(240px, 60vw);
+    width: min(200px, 50vw);
   }
   .speaker {
     right: 16px;

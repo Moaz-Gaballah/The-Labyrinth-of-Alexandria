@@ -22,9 +22,13 @@ export class LEVELSELECT implements OnInit{
   ngOnDestroy() { this.bgm.nativeElement.pause(); }
 
   chooseLevel(level: Level) {
-    this.game.startGame({ playerName: this.playerName(), mazeId: this.mazeId(), level })
+    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: this.mazeId(), level })
       .subscribe(() => this.router.navigate(['/game']));
   }
+
+  onName(e: Event) {
+  this.playerName.set((e.target as HTMLInputElement).value);
+}
 
   @ViewChild('bgm') bgm!: ElementRef<HTMLAudioElement>;
   @ViewChild('hoverSfx') hoverSfx!: ElementRef<HTMLAudioElement>;

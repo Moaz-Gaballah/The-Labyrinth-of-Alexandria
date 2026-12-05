@@ -9,6 +9,16 @@
   <header class="title">
     <img src="/landing_page/title.png" alt="The Labyrinth of Alexandria" draggable="false" />
   </header>
+  <input
+  class="name"
+  type="text"
+  maxlength="20"
+  placeholder="Enter your name"
+  aria-label="Player name"
+  [value]="playerName()"
+  (input)="onName($event)"
+/>
+
 
   <section class="levels">
     @for (level of levels; track level.id) {
