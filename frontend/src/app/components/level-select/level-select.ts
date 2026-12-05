@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { GameService } from '../../Services/game-service';
 type Level = 'EASY' | 'MEDIUM' | 'HARD';
 @Component({
   imports: [],
@@ -7,8 +8,21 @@ type Level = 'EASY' | 'MEDIUM' | 'HARD';
   styleUrl: './level-select.css',
   templateUrl: './level-select.html',
 })
-export class LEVELSELECT {
+export class LEVELSELECT implements OnInit{
   private router = inject(Router);
+  private game = inject(GameService);
+  mazeId = signal('');
+  playerName = signal('');
+
+
+  ngOnInit(): void {
+    this.game.loadMaze().subscribe(m => this.mazeId.set(m[0]?.id ?? ''));
+  }
+
+  chooseLevel(level: Level) {
+    this.game.startGame({ playerName: this.playerName(), mazeId: this.mazeId(), level })
+      .subscribe(() => this.router.navigate(['/game']));
+  }
 
   @ViewChild('bgm') bgm!: ElementRef<HTMLAudioElement>;
   @ViewChild('hoverSfx') hoverSfx!: ElementRef<HTMLAudioElement>;
@@ -22,11 +36,6 @@ export class LEVELSELECT {
     { id: 'HARD',   label: 'Hard: The Fearless',     caption: 'The Fearless Level.',   image: '/landing_page/btn-hard.png' },
   ];
 
-  chooseLevel(level: Level) {
-    // Mock phase: the level travels in the URL (/game?level=EASY).
-    // Later: call gameService.startGame(...) first, then navigate.
-    this.router.navigate(['/game'], { queryParams: { level } });
-  }
 
   onHover(level: Level) {
     this.hovered.set(level);
