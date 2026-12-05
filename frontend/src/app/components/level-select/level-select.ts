@@ -1,68 +1,73 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, signal, ViewChild } from '@angular/core';
-
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { GameService } from '../../Services/game-service';
+type Level = 'EASY' | 'MEDIUM' | 'HARD';
 @Component({
   imports: [],
   selector: 'app-level-select',
   styleUrl: './level-select.css',
   templateUrl: './level-select.html',
 })
-export class LEVELSELECT implements AfterViewInit, OnDestroy {
+export class LEVELSELECT implements OnInit{
+  private router = inject(Router);
+  game = inject(GameService);
+  mazeId = signal('');
+  playerName = signal('');
+
+
+  ngOnInit(): void {
+    this.game.loadMaze().subscribe(m => this.mazeId.set(m[0]?.id ?? ''));
+  }
+
+  ngOnDestroy() { this.bgm.nativeElement.pause(); }
+
+  chooseLevel(level: Level) {
+    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: this.mazeId(), level })
+      .subscribe(() => this.router.navigate(['/game']));
+  }
+
+  onName(e: Event) {
+  this.playerName.set((e.target as HTMLInputElement).value);
+}
+
   @ViewChild('bgm') bgm!: ElementRef<HTMLAudioElement>;
   @ViewChild('hoverSfx') hoverSfx!: ElementRef<HTMLAudioElement>;
 
-  isPlaying = signal(false);
+  isPlaying = signal(false);          // sound on/off, controlled only by the speaker button
+  hovered = signal<Level | null>(null); // which gate is glowing
 
-  private startOnFirstClick = () => {
-    const audio = this.bgm?.nativeElement;
-    if (!audio || !audio.paused) return;
+  levels: { id: Level; label: string; caption: string; image: string }[] = [
+    { id: 'EASY',   label: 'Easy: The Explorer',     caption: 'The Explorer Level.',   image: '/landing_page/btn-easy.png' },
+    { id: 'MEDIUM', label: 'Medium: The Adventurer', caption: 'The Adventurer Level.', image: '/landing_page/btn-medium.png' },
+    { id: 'HARD',   label: 'Hard: The Fearless',     caption: 'The Fearless Level.',   image: '/landing_page/btn-hard.png' },
+  ];
 
-    audio
-      .play()
-      .then(() => this.isPlaying.set(true))
-      .catch((err) => console.error('Audio play failed:', err));
 
-    document.removeEventListener('click', this.startOnFirstClick);
-  };
-
-  ngAfterViewInit() {
-    document.addEventListener('click', this.startOnFirstClick);
-    if (this.hoverSfx?.nativeElement) {
-      this.hoverSfx.nativeElement.volume = 0.45;
-    }
-  }
-
-  playHoverSound() {
-    const sfx = this.hoverSfx?.nativeElement;
-    if (!sfx) return;
-
-    sfx.currentTime = 0;
-    sfx.play().catch(() => {
-      // Ignore autoplay block before the first user interaction
-    });
+  onHover(level: Level) {
+    this.hovered.set(level);
+    this.playHoverSound();
   }
 
   toggleMusic() {
-    const audio = this.bgm?.nativeElement;
-    if (!audio) return;
-
-    document.removeEventListener('click', this.startOnFirstClick);
+    const audio = this.bgm.nativeElement;
 
     if (audio.paused) {
       audio
         .play()
         .then(() => this.isPlaying.set(true))
-        .catch((err) => console.error('Audio play failed:', err));
+        .catch(() => {}); // blocked by the browser, ignore
     } else {
       audio.pause();
       this.isPlaying.set(false);
     }
   }
 
-  speaker_toggle() {
-    this.toggleMusic();
-  }
+  private playHoverSound() {
+    if (!this.isPlaying()) return; // speaker is off -> no sound at all
 
-  ngOnDestroy() {
-    document.removeEventListener('click', this.startOnFirstClick);
+    const sfx = this.hoverSfx.nativeElement;
+    sfx.volume = 0.45;
+    sfx.currentTime = 0;
+    sfx.play().catch(() => {});
   }
 }

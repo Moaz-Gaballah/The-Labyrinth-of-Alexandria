@@ -8,12 +8,11 @@ import { HUD } from './components/hud/hud';
 import { GAMEOVER } from './components/game-over/game-over';
 
 @Component({
-  imports: [RouterOutlet, LEVELSELECT, MAZEBOARD, HUD, GAMEOVER],
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   protected readonly title = signal('frontend');
-  state: GameStateDto = MOCK_STATE
 }

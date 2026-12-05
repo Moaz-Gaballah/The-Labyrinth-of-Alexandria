@@ -1,386 +1,221 @@
 :host {
   display: block;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  background-color: #140806;
-  font-family: 'Cormorant Garamond', serif;
 }
 
-/* The art covers the whole window. --sw/--sh are the size the art is drawn at,
-   --ox/--oy are where its top-left corner lands (negative = cropped). */
-.temple-screen {
+.screen {
+  /* The background art is 1600x1137 and drawn with "cover".
+     These two are the size it is really drawn at on this window. */
   --sw: max(100vw, calc(100dvh * 1600 / 1137));
   --sh: max(100dvh, calc(100vw * 1137 / 1600));
-  --ox: calc((100vw - var(--sw)) / 2);
-  --oy: calc((100dvh - var(--sh)) * 0.5); /* 0.5 = even vertical crop */
 
   position: relative;
-  width: 100vw;
-  height: 100dvh;
+  min-height: 100dvh;
   overflow: hidden;
-  background: #140806 url('/landing_page/temple_bg.png') 50% 50% / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  padding: 8px 0 12px;
+  box-sizing: border-box;
+  color: #e6d5b3;
+  font-family: 'Cormorant Garamond', serif;
+  /* dark fade at the bottom so the captions are readable, then the temple image */
+  background:
+    linear-gradient(to top, rgba(10, 4, 2, 0.9), transparent 30%),
+    #140806 url('/landing_page/temple_bg.png') center / cover no-repeat;
 }
 
-/* Bottom vignette so tier labels, captions, and footer stay readable over bright sand */
-.temple-screen::after {
-  content: '';
+/* ---------- gate glows ---------- */
+/* This box sits exactly over the three gates of the art. The buttons use the same width,
+   so each button stays under its own glow. */
+.gates {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 28dvh;
-  background: linear-gradient(
-    to top,
-    rgba(10, 4, 2, 0.92) 0%,
-    rgba(10, 4, 2, 0.52) 55%,
-    transparent 100%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* ---------- Gate glows (locked to the art) ---------- */
-.gate-glows {
-  position: absolute;
-  left: calc(var(--ox) + var(--sw) * 0.0875);
-  top: calc(var(--oy) + var(--sh) * 0.295);
+  left: calc((100vw - var(--sw)) / 2 + var(--sw) * 0.0875);
+  top: calc((100dvh - var(--sh)) / 2 + var(--sh) * 0.295);
   width: calc(var(--sw) * 0.825);
   height: calc(var(--sh) * 0.46);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 5%;
   pointer-events: none;
-  z-index: 1;
 }
-
-.gate-glow {
-  width: 100%;
-  height: 100%;
+.glow {
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s;
   mix-blend-mode: screen;
 }
-.gate-glow--easy {
-  background: radial-gradient(
-    ellipse 62% 72% at 50% 52%,
-    rgba(165, 240, 175, 0.45) 0%,
-    rgba(255, 205, 105, 0.16) 52%,
-    transparent 76%
-  );
-}
-.gate-glow--medium {
-  background: radial-gradient(
-    ellipse 62% 72% at 50% 52%,
-    rgba(255, 212, 110, 0.48) 0%,
-    rgba(235, 155, 55, 0.18) 52%,
-    transparent 76%
-  );
-}
-.gate-glow--hard {
-  background: radial-gradient(
-    ellipse 62% 72% at 50% 52%,
-    rgba(255, 120, 68, 0.48) 0%,
-    rgba(195, 45, 25, 0.2) 52%,
-    transparent 76%
-  );
-}
-
-.temple-screen:has(.passage-btn--easy:hover, .passage-btn--easy:focus-visible) .gate-glow--easy,
-.temple-screen:has(.passage-btn--medium:hover, .passage-btn--medium:focus-visible) .gate-glow--medium,
-.temple-screen:has(.passage-btn--hard:hover, .passage-btn--hard:focus-visible) .gate-glow--hard {
+.glow.on {
   opacity: 1;
 }
-
-/* ---------- Title: larger & commanding at top ---------- */
-.title-lockup {
-  --tw: min(calc(var(--sw) * 0.62), 68dvh);
-  position: absolute;
-  top: 0.8dvh;
-  left: 50%;
-  width: var(--tw);
-  transform: translateX(-50%);
-  z-index: 3;
-  pointer-events: none;
+.glow.easy {
+  background: radial-gradient(ellipse 62% 72% at 50% 52%,
+    rgba(165, 240, 175, 0.45) 0%, rgba(255, 205, 105, 0.16) 52%, transparent 76%);
+}
+.glow.medium {
+  background: radial-gradient(ellipse 62% 72% at 50% 52%,
+    rgba(255, 212, 110, 0.48) 0%, rgba(235, 155, 55, 0.18) 52%, transparent 76%);
+}
+.glow.hard {
+  background: radial-gradient(ellipse 62% 72% at 50% 52%,
+    rgba(255, 120, 68, 0.48) 0%, rgba(195, 45, 25, 0.2) 52%, transparent 76%);
 }
 
-.title-img {
+/* everything else is drawn above the glows */
+.title,
+.levels,
+footer {
+  position: relative;
+}
+
+/* ---------- title (shrinks with the window width AND height) ---------- */
+.title img {
   display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
+  width: min(700px, 90vw, 80dvh);
 }
 
-/* Sits between the two ornament lines that are part of title.png */
-.title-subtitle {
-  position: absolute;
-  top: calc(var(--tw) * 0.212);
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  white-space: nowrap;
+/* Only move the input field up into the empty bottom space of title.png */
+.name {
+  position: relative;
+  z-index: 2;
+  margin-top: -4dvh; 
+  width: min(240px, 70vw);
+  padding: 2px 10px;
+  background: rgba(20, 8, 6, 0.85);
+  border: 1px solid #e6c78a;
+  border-radius: 4px;
+  color: #e6d5b3;
   font-family: 'Cinzel', serif;
-  font-size: max(10px, calc(var(--tw) * 0.0115));
+  text-align: center;
+}
+.title p {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px, 1.6dvh, 14px);
   font-weight: 600;
   letter-spacing: 0.3em;
   color: #e6c78a;
-  text-shadow: 0 1px 4px #000, 0 2px 10px rgba(0, 0, 0, 0.95);
+  text-shadow: 0 1px 4px #000;
 }
 
-/* ---------- Buttons, tiers, captions ---------- */
-.difficulty-grid {
-  position: absolute;
-  left: var(--ox);
-  top: 0;
-  width: var(--sw);
-  height: 100dvh;
-  container-type: inline-size;
-  pointer-events: none;
+.error {
+  position: relative;
   z-index: 2;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(11px, 1.6dvh, 14px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ff8a75;
+  background: rgba(35, 8, 6, 0.85);
+  border: 1px solid rgba(255, 120, 90, 0.55);
+  border-radius: 4px;
+  text-shadow: 0 1px 4px #000;
 }
 
-.passage-item {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: 25.2%;
-  transform: translateX(-50%);
+/* ---------- levels ---------- */
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  justify-items: center;
+  align-items: end;
+  width: min(100%, calc(var(--sw) * 0.825));
+  margin-top: auto; /* pushes the buttons to the bottom */
+  transform: translateY(4dvh); /* LOWER BUTTONS: raise this number to go lower, lower it to go up */
 }
-.passage-item--easy   { left: 21.06%; }
-.passage-item--medium { left: 50%; }
-.passage-item--hard   { left: 78.9%; }
-
-.passage-btn {
-  position: absolute;
-  left: 50%;
-  bottom: 11.4dvh;
-  width: min(94%, 250px, 31dvh);
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1dvh, 8px);
+}
+.level button {
+  width: min(240px, 26vw, 28dvh);
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
-  pointer-events: auto;
-  transform: translate(-50%, 50%);
-  transition: transform 0.22s ease, filter 0.22s ease;
+  transition: transform 0.2s, filter 0.2s;
 }
-.passage-btn img {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-}
-
-.passage-btn:hover,
-.passage-btn:focus-visible {
-  transform: translate(-50%, calc(50% - 3px)) scale(1.03);
-  filter: drop-shadow(0 0 12px rgba(255, 200, 92, 0.55)) brightness(1.08);
+.level button:hover,
+.level button:focus-visible {
+  transform: translateY(-3px) scale(1.03);
+  filter: drop-shadow(0 0 12px rgba(255, 200, 92, 0.55));
   outline: none;
 }
-.passage-btn:active {
-  transform: translate(-50%, 50%) scale(0.99);
-}
-
-.passage-caption {
-  position: absolute;
-  bottom: 4.2dvh;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  white-space: nowrap;
-  font-style: italic;
-  font-size: clamp(13px, 1.85dvh, 17px);
-  color: #e6d5b3;
-  text-shadow: 0 1px 4px #000, 0 2px 10px rgba(0, 0, 0, 0.95);
-}
-
-/* ---------- Footer & Speaker button ---------- */
-.temple-footer {
-  position: absolute;
-  bottom: 1.2dvh;
-  left: 0;
+.level button img {
   width: 100%;
-  z-index: 3;
-  pointer-events: none;
+  display: block;
 }
-.temple-footer p {
+.level p {
   margin: 0;
-  font-family: system-ui, 'Inter', sans-serif;
-  font-size: clamp(11px, 1.3dvh, 13px);
-  letter-spacing: 0.03em;
-  color: rgba(214, 195, 165, 0.85);
-  text-shadow: 0 1px 4px #000, 0 2px 8px rgba(0, 0, 0, 0.9);
+  font-size: clamp(13px, 2dvh, 17px);
+  font-style: italic;
+  text-shadow: 0 1px 4px #000;
+  transform: translateY(-2.5dvh); /* CAPTION UP: bigger number = closer to the button */
 }
 
-.speaker-btn {
+/* ---------- footer ---------- */
+footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: clamp(8px, 2dvh, 24px);
+}
+footer p {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: rgba(214, 195, 165, 0.85);
+}
+.speaker {
   position: absolute;
-  right: 2.5rem;
-  bottom: 0.6dvh;
-  width: clamp(36px, 4.4dvh, 52px);
-  height: clamp(36px, 4.4dvh, 52px);
+  right: 40px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
   background: transparent;
   cursor: pointer;
-  pointer-events: auto;
-  transition: transform 0.2s ease;
 }
-
-.speaker-img {
-  display: block;
+.speaker img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  user-select: none;
-  /* Deeper antique bronze-gold tint matching the temple palette */
-  filter: brightness(0) invert(1) sepia(0.9) saturate(2.2) hue-rotate(-16deg) brightness(0.76)
-    drop-shadow(0 2px 8px rgba(0, 0, 0, 0.95));
-  transition: filter 0.2s ease;
+}
+.speaker.muted img {
+  opacity: 0.4;
 }
 
-.speaker-btn:hover .speaker-img,
-.speaker-btn:focus-visible .speaker-img {
-  filter: brightness(0) invert(1) sepia(0.9) saturate(2.5) hue-rotate(-12deg) brightness(0.92)
-    drop-shadow(0 0 10px rgba(230, 199, 138, 0.55));
-}
-
-.speaker-btn:hover,
-.speaker-btn:focus-visible {
-  transform: scale(1.08);
-  outline: none;
-}
-
-.speaker-btn:active {
-  transform: scale(0.96);
-}
-
-/* Muted state: dark aged bronze */
-.speaker-btn.is-muted .speaker-img {
-  filter: brightness(0) invert(1) sepia(0.55) saturate(1.1) hue-rotate(-14deg) brightness(0.45)
-    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.95));
-}
-
-/* ---------- Phones / narrow windows: simple stacked layout ---------- */
+/* ---------- small screens: no glows, buttons stacked ---------- */
 @media (max-width: 840px) {
-  :host {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
-  }
-
-  .temple-screen {
-    height: auto;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2rem 1.25rem 1.5rem;
-    box-sizing: border-box;
-    background-position: 50% 35%;
-  }
-
-  .temple-screen::after {
-    height: 100%;
-    background: linear-gradient(
-      to bottom,
-      rgba(10, 4, 2, 0.55) 0%,
-      rgba(10, 4, 2, 0.35) 35%,
-      rgba(10, 4, 2, 0.85) 75%,
-      rgba(10, 4, 2, 0.95) 100%
-    );
-  }
-
-  .gate-glows {
+  .gates {
     display: none;
   }
-
-  .title-lockup {
-    position: relative;
-    top: auto;
-    left: auto;
-    transform: none;
-    width: min(92vw, 460px);
-    margin-bottom: 2rem;
+  .title img {
+    width: min(440px, 82vw);
   }
-
-  .title-subtitle {
-    top: 21.2%;
-    font-size: clamp(9px, 2.3vw, 13px);
+  .name {
+    margin-top: 8px;
+    width: min(220px, 65vw);
+    padding: 6px 10px;
+    font-size: 13px;
   }
-
-  .difficulty-grid {
-    position: relative;
-    left: auto;
-    width: 100%;
-    max-width: 340px;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    margin: auto 0;
-  }
-
-  .passage-item,
-  .passage-item--easy,
-  .passage-item--medium,
-  .passage-item--hard {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    height: auto;
-    transform: none;
+  .levels {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.35rem;
-  }
-
-  .passage-btn,
-  .passage-caption {
-    position: relative;
-    left: auto;
-    top: auto;
-    bottom: auto;
+    gap: 20px;
+    width: auto;
+    margin: 16px 0;
     transform: none;
   }
-
-  .passage-btn {
-    width: 100%;
+  .level button {
+    width: min(200px, 50vw);
   }
-
-  .passage-btn:hover,
-  .passage-btn:focus-visible {
-    transform: translateY(-2px) scale(1.02);
-  }
-
-  .passage-btn:active {
-    transform: scale(0.99);
-  }
-
-  .passage-caption {
-    font-size: 1.05rem;
-  }
-
-  .temple-footer {
-    position: relative;
-    bottom: auto;
-    margin-top: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .temple-footer p {
-    font-size: 0.8rem;
-  }
-
-  .speaker-btn {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: 44px;
-    height: 44px;
-    pointer-events: auto;
+  .speaker {
+    right: 16px;
   }
 }

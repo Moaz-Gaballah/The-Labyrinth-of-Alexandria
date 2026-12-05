@@ -14,12 +14,12 @@ export interface GameOverData {
 // Won game
 export const MOCK_GAME_OVER: GameOverData = {
   status: 'WON',
-  playerName: 'Ahmed',
+  playerName: 'Moaz',
   level: 'HARD',
   seed: 12345,
   gemsCollected: 4,
   turns: 38,
-  livesRemaining: 2,
+  livesRemaining: 0,
   maxLives: 5,
   elapsedSeconds: 412,     // 06:52
 };
