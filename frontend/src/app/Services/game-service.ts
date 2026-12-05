@@ -31,14 +31,14 @@ export class GameService {
           .pipe(tap(s => this.apply(s)), catchError(e => this.fail(e)));
      }
 
-     move(dicretion : Direction): Observable<MoveResponse>
+     move(direction : Direction): Observable<MoveResponse>
      {
           const id = this.state()?.gameId;
 
           if(!id)
                return EMPTY;
 
-          return this.http.post<MoveResponse>(`${this.api}/games/${id}/moves`, { dicretion })
+          return this.http.post<MoveResponse>(`${this.api}/games/${id}/moves`, { direction })
           .pipe(tap(s =>{this.apply(s.state); s.events.forEach(e => this.events$.next(e));}),
           catchError(e => this.fail(e)));
           
