@@ -1,4 +1,4 @@
-import { Component, effect, HostListener, inject, input } from '@angular/core';
+import { Component, DestroyRef, effect, HostListener, inject, input } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
 import { MOCK_STATE } from '../../Mock/mock-data'
 import { HUD } from '../hud/hud';
@@ -18,13 +18,17 @@ export class MAZEBOARD {
   private router = inject(Router);
   state = this.game.state;
   private busy = false;
-
+  private timer?: ReturnType<typeof setTimeout>;
+  
   constructor() {
     if (!this.state()) this.router.navigate(['/']);
     effect(() => {
       const s = this.state();
-      if (s && s.status !== 'PLAYING') setTimeout(() => this.router.navigate(['/game-over']), 1200);
+      if (s && s.status !== 'PLAYING' && !this.timer) {
+        this.timer = setTimeout(() => this.router.navigate(['/game-over']), 1200);
+      }
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
   @HostListener('window:keydown', ['$event'])
