@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { HudData, MOCK_HUD } from '../../Mock/hud-data';
+import { GameService } from '../../Services/game-service';
 @Component({
   imports: [],
   selector: 'app-hud',
@@ -7,25 +8,28 @@ import { HudData, MOCK_HUD } from '../../Mock/hud-data';
   templateUrl: './hud.html',
 })
 export class HUD {
-  hud: HudData = MOCK_HUD;
-  
-  get heartLives(): boolean[]
-  {
-    return Array.from({length: this.hud.maxLives}, (__, i) => i < this.hud.lives);
-  }
+  game = inject(GameService);
 
-  get directionLabel(): string {
-    const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-    return names[Math.round(this.hud.bearingDegrees / 45) % 8];
-  }
+  view = computed(() => {
+    const h = this.game.hud(),
+      s = this.game.state();
+    if (!h || !s) return null;
+    return { ...h, status: s.status, maxLives: s.maxLives };
+  });
 
-  // 45 -> "045°"
-  get bearingText(): string {
-    return String(Math.round(this.hud.bearingDegrees)).padStart(3, '0') + '°';
+  get directionLabel() {
+    const b = this.view()?.bearingDegrees ?? 0;
+    return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(b / 45) % 8];
   }
-
-  // level text: "MEDIUM" -> "Medium"
-  get levelText(): string {
-    return this.hud.level.charAt(0) + this.hud.level.slice(1).toLowerCase();
+  get bearingText() {
+    return String(Math.round(this.view()?.bearingDegrees ?? 0)).padStart(3, '0') + '°';
+  }
+  get levelText() {
+    const l = this.view()?.level ?? '';
+    return l.charAt(0) + l.slice(1).toLowerCase();
+  }
+  get heartLives(): boolean[] {
+    const v = this.view();
+    return v ? Array.from({ length: v.maxLives }, (_, i) => i < v.lives) : [];
   }
 }
