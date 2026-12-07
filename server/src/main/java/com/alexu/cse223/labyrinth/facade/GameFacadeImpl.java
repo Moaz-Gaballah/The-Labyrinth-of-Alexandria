@@ -1,17 +1,28 @@
 package com.alexu.cse223.labyrinth.facade;
 
+import com.alexu.cse223.labyrinth.domain.adapter.MazeSource;
+import com.alexu.cse223.labyrinth.domain.creation.EnemyFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.events.HudProjector;
-import com.alexu.cse223.labyrinth.domain.events.HudState;
-import com.alexu.cse223.labyrinth.domain.model.Direction;
-import com.alexu.cse223.labyrinth.domain.model.GameState;
-import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.MovableEnemy;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.repository.GameRegistry;
 import com.alexu.cse223.labyrinth.domain.repository.GameRepository;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyPlacer;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
-import org.springframework.stereotype.Service;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
 
+import org.springframework.stereotype.Service;
 import java.util.List;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * {@link GameFacade} implementation coordinating domain engine, repository,
@@ -20,20 +31,73 @@ import java.util.List;
 @Service
 public class GameFacadeImpl implements GameFacade {
 
+    private static final int DEFAULT_ENEMY_COUNT = 3;
+
+    private final GameEngine gameEngine;
+    private final GameRepository gameRepository;
+    private final HudProjector hudProjector;
+    private final LevelRegistry levelRegistry;
+    private final GameRegistry gameRegistry;
+    private final MazeSource mazeSource;
+    private final EnemyFactory enemyFactory;
+    private final EnemyPlacer enemyPlacer;
+
+
     public GameFacadeImpl(
             GameEngine gameEngine,
             GameRepository gameRepository,
             HudProjector hudProjector,
             LevelRegistry levelRegistry,
-            GameRegistry gameRegistry
+            GameRegistry gameRegistry,
+            MazeSource mazeSource,
+            EnemyFactory enemyFactory,
+            EnemyPlacer enemyPlacer
     ) {
-        // TODO: store injected collaborators
+        this.gameEngine = gameEngine;
+        this.gameRepository = gameRepository;
+        this.hudProjector = hudProjector;
+        this.levelRegistry = levelRegistry;
+        this.gameRegistry = gameRegistry;
+        this.mazeSource = mazeSource;
+        this.enemyFactory = enemyFactory;
+        this.enemyPlacer = enemyPlacer;
     }
 
     @Override
     public String startGame(String playerName, String mazeId, String levelId, Long seed) {
-        // TODO: validate inputs/levelId, build Maze & GameState, save to repository, return gameId
-        throw new UnsupportedOperationException();
+        if (playerName == null || playerName.isBlank()) {
+            throw new IllegalArgumentException("playerName must not be blank");
+        }
+        if (mazeId == null || mazeId.isBlank()) {
+            throw new IllegalArgumentException("mazeId must not be blank");
+        }
+        if (levelId == null || levelId.isBlank()) {
+            throw new IllegalArgumentException("levelId must not be blank");
+        }
+
+        // Validates that levelId is registered (throws if unknown)
+        levelRegistry.get(levelId);
+
+        long effectiveSeed = (seed != null) ? seed : ThreadLocalRandom.current().nextLong();
+        String gameId = UUID.randomUUID().toString();
+
+        GameState initialState = buildInitialState(mazeId, effectiveSeed);
+        gameRepository.save(gameId, initialState);
+
+        return gameId;
+    }
+
+    private GameState buildInitialState(String mazeId, long effectiveSeed) {
+        Maze maze = mazeSource.load(mazeId);
+        Hero hero = new Hero(maze.entrance());
+
+        RandomSource random = new SeededRandomSource(effectiveSeed);
+        List<Position> enemyPositions = enemyPlacer.choosePositions(maze, DEFAULT_ENEMY_COUNT, random);
+        List<MovableEnemy> enemies = enemyPositions.stream()
+                .map(enemyFactory::create)
+                .toList();
+
+        return new GameState(maze, hero, enemies, Instant.now());
     }
 
     @Override
