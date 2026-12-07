@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, HostListener, inject, input } from '@angular/core';
+import { Component, computed, DestroyRef, effect, HostListener, inject } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
 import { MOCK_STATE } from '../../Mock/mock-data'
 import { HUD } from '../hud/hud';
@@ -20,6 +20,25 @@ export class MAZEBOARD {
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
   
+  readonly maxViewCols = 20;
+  readonly maxViewRows = 15;
+
+
+  readonly camera = computed(() => {
+    const s = this.state();
+    if (!s) return { viewCols: 0, viewRows: 0, camX: 0, camY: 0 };
+
+    const viewCols = Math.min(s.maze.width, this.maxViewCols);
+    const viewRows = Math.min(s.maze.height, this.maxViewRows);
+
+    const camX = Math.max(0, Math.min(s.hero.x - Math.floor(viewCols / 2), s.maze.width - viewCols));
+    const camY = Math.max(0, Math.min(s.hero.y - Math.floor(viewRows / 2), s.maze.height - viewRows));
+
+    return { viewCols, viewRows, camX, camY };
+  });
+
+
+  
   constructor() {
     if (!this.state()) this.router.navigate(['/']);
     effect(() => {
@@ -33,14 +52,18 @@ export class MAZEBOARD {
 
   @HostListener('window:keydown', ['$event'])
   onKey(e: KeyboardEvent) {
-    const map: Record<string, Direction> =
-      { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
-        w: 'UP', s: 'DOWN', a: 'LEFT', d: 'RIGHT',
-        W: 'UP', S: 'DOWN', A: 'LEFT', D: 'RIGHT',
-      };
+    const map: Record<string, Direction> = {
+      ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+      w: 'UP', s: 'DOWN', a: 'LEFT', d: 'RIGHT',
+      W: 'UP', S: 'DOWN', A: 'LEFT', D: 'RIGHT',
+    };
     const dir = map[e.key];
     if (!dir) return;
     e.preventDefault();
+    this.move(dir);
+  }
+
+  move(dir: Direction) {
     if (this.busy || this.state()?.status !== 'PLAYING') return;
     this.busy = true;
     this.game.move(dir).pipe(finalize(() => (this.busy = false))).subscribe();
