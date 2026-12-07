@@ -158,3 +158,29 @@
   color: var(--gold);
   letter-spacing: 1px;
 }
+
+/* event reactions */
+.flash-life {
+  animation: life-flash 0.6s ease;
+}
+.flash-gem {
+  animation: gem-pop 0.6s ease;
+}
+.flash-teleport {
+  animation: teleport-flash 0.6s ease;
+}
+
+@keyframes life-flash {
+  0%, 100% { background: transparent; }
+  30% { background: rgba(224, 122, 110, 0.35); border-radius: 6px; }
+}
+
+@keyframes gem-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.06); box-shadow: 0 0 12px rgba(216, 181, 109, 0.6); }
+}
+
+@keyframes teleport-flash {
+  0%, 100% { background: transparent; }
+  30% { background: rgba(120, 170, 255, 0.25); border-radius: 6px; }
+}
