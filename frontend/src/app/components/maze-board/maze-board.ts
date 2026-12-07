@@ -34,7 +34,10 @@ export class MAZEBOARD {
   @HostListener('window:keydown', ['$event'])
   onKey(e: KeyboardEvent) {
     const map: Record<string, Direction> =
-      { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT' };
+      { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+        w: 'UP', s: 'DOWN', a: 'LEFT', d: 'RIGHT',
+        W: 'UP', S: 'DOWN', A: 'LEFT', D: 'RIGHT',
+      };
     const dir = map[e.key];
     if (!dir) return;
     e.preventDefault();
