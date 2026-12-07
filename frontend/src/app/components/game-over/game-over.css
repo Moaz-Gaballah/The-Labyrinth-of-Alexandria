@@ -1,0 +1,111 @@
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: url('/Game_Over/over-bg.png') center / cover no-repeat;
+  font-family: 'Inter', sans-serif;
+}
+
+.card {
+  width: 370px;
+  padding: 28px 24px;
+  background: #262422;
+  border: 1px solid #3a3733;
+  border-radius: 4px;
+  color: #f2ede4;
+  min-height: 450px;
+}
+
+/* ---------- heading ---------- */
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.heading img {
+  width: 40px;
+  height: 40px;
+}
+.heading span {
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.won-span  { color: #d4b36a; }
+.lose-span { color: #d9695f; }
+
+/* ---------- player row ---------- */
+.player {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.player p {
+  margin: 0;
+}
+.player-name {
+  color: #8c867b;
+}
+.player img {
+  height: 28px;
+}
+
+/* ---------- stats ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #1f1d1b;
+  border: 1px solid #3a3733;
+  border-radius: 3px;
+}
+.info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #8c867b;
+}
+.info img {
+  width: 14px;
+  height: 14px;
+}
+.stats > div > span {
+  font-size: 24px;
+}
+.gems > span {
+  color: #4fc3b0;
+}
+
+/* ---------- button ---------- */
+.play button {
+  width: 100%;
+  padding: 12px;
+  background: #d4b36a;
+  border: none;
+  border-radius: 3px;
+  color: #1a1612;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+.play button:hover {
+  filter: brightness(1.1);
+}

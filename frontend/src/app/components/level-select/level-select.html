@@ -1,75 +1,72 @@
-<main class="temple-screen">
-  <div class="gate-glows" aria-hidden="true">
-    <div class="gate-glow gate-glow--easy"></div>
-    <div class="gate-glow gate-glow--medium"></div>
-    <div class="gate-glow gate-glow--hard"></div>
+<main class="screen">
+
+
+  <!-- one glow behind each gate, lit while its button is hovered -->
+  <div class="gates" aria-hidden="true">
+    @for (level of levels; track level.id) {
+      <div
+        class="glow"
+        [class]="'glow ' + level.id.toLowerCase()"
+        [class.on]="hovered() === level.id"
+      ></div>
+    }
   </div>
 
-  <header class="title-lockup">
-    <img src="/landing_page/title.png" alt="The Labyrinth of Alexandria" class="title-img" draggable="false" />
-    <p class="title-subtitle">CHOOSE YOUR DIFFICULTY</p>
+  <header class="title">
+    <img src="/landing_page/title.png" alt="The Labyrinth of Alexandria" draggable="false" />
   </header>
+  <input
+    class="name"
+    type="text"
+    maxlength="20"
+    placeholder="Enter your name"
+    aria-label="Player name"
+    [value]="playerName()"
+    (input)="onName($event)"
+  />
 
-  <section class="difficulty-grid" aria-label="Difficulty selection">
-    <div class="passage-item passage-item--easy">
-      <button
-        type="button"
-        class="passage-btn passage-btn--easy"
-        value="easy"
-        aria-label="Easy: The Explorer"
-        (mouseenter)="playHoverSound()"
-      >
-        <img src="/landing_page/btn-easy.png" alt="Easy" draggable="false" />
-      </button>
-      <p class="passage-caption">The Explorer Level.</p>
-    </div>
+    @if (game.error(); as err) {
+    <p class="error">{{ err }}</p>
+  }
+  
 
-    <div class="passage-item passage-item--medium">
-      <button
-        type="button"
-        class="passage-btn passage-btn--medium"
-        value="medium"
-        aria-label="Medium: The Adventurer"
-        (mouseenter)="playHoverSound()"
-      >
-        <img src="/landing_page/btn-medium.png" alt="Medium" draggable="false" />
-      </button>
-      <p class="passage-caption">The Adventurer Level.</p>
-    </div>
-
-    <div class="passage-item passage-item--hard">
-      <button
-        type="button"
-        class="passage-btn passage-btn--hard"
-        value="hard"
-        aria-label="Hard: The Fearless"
-        (mouseenter)="playHoverSound()"
-      >
-        <img src="/landing_page/btn-hard.png" alt="Hard" draggable="false" />
-      </button>
-      <p class="passage-caption">The Fearless Level.</p>
-    </div>
+  <section class="levels">
+    @for (level of levels; track level.id) {
+      <div class="level">
+        <button
+          type="button"
+          [attr.aria-label]="level.label"
+          (click)="chooseLevel(level.id)"
+          (mouseenter)="onHover(level.id)"
+          (mouseleave)="hovered.set(null)"
+          (focus)="hovered.set(level.id)"
+          (blur)="hovered.set(null)"
+        >
+          <img [src]="level.image" [alt]="level.id" draggable="false" />
+        </button>
+        <p>{{ level.caption }}</p>
+      </div>
+    }
   </section>
 
-  <footer class="temple-footer">
+  <footer>
     <p>A Game To Test Your Potential.</p>
-    <audio #bgm src="/landing_page/bg-soundtrack.mp3" preload="auto" hidden loop></audio>
-    <!-- <audio #hoverSfx src="/landing_page/hover.wav" preload="auto" hidden></audio> -->
 
     <button
       type="button"
-      class="speaker-btn"
-      [class.is-muted]="!isPlaying()"
-      [attr.aria-label]="isPlaying() ? 'Mute background music' : 'Play background music'"
-      [attr.aria-pressed]="isPlaying()"
-      (click)="speaker_toggle()"
+      class="speaker"
+      [class.muted]="!isPlaying()"
+      [attr.aria-label]="isPlaying() ? 'Mute sound' : 'Play sound'"
+      (click)="toggleMusic()"
     >
       <img
         [src]="isPlaying() ? '/landing_page/speaker-on.png' : '/landing_page/speaker-off.png'"
-        class="speaker-img"
         alt=""
         draggable="false"
       />
     </button>
+
+    <audio #bgm src="/landing_page/bg-soundtrack.mp3" loop></audio>
+    <audio #hoverSfx src="/landing_page/hover.wav" preload="auto"></audio>
   </footer>
 </main>

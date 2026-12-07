@@ -3,7 +3,7 @@ import { CellType, GameStateDto } from './game-model';
 // Short names so the grid below is easy to read
 const W: CellType = 'WALL';
 const F: CellType = 'FLOOR';
-const N: CellType = 'EXIT';
+const N: CellType = 'ENTRANCE';
 const X: CellType = 'EXIT';
 const O: CellType = 'WELL';
 const L: CellType = 'LOOPHOLE';
@@ -16,21 +16,26 @@ export const MOCK_STATE: GameStateDto = {
   lives: 3,
   gemsCollected: 0,
   hero: { x: 1, y: 1 },
-  enemies: [{ x: 4, y: 5 }],
-  gems: [{ x: 2, y: 3 }],
+  enemies: [{ x: 4, y: 3 }, { x: 9, y: 7 }, { x: 11, y: 3 }],
+  gems: [{ x: 9, y: 1 }, { x: 1, y: 7 }, { x: 12, y: 5 }],
   maze: {
-    width: 8,
-    height: 8,
+    width: 15,
+    height: 13,
     cells: [
-      [W, W, W, W, W, W, W, W], // y = 0
-      [W, N, F, F, F, F, F, W], // y = 1
-      [W, F, W, W, F, W, F, W], // y = 2
-      [W, F, F, O, F, L, F, W], // y = 3
-      [W, W, F, W, W, W, F, W], // y = 4
-      [W, F, F, F, F, W, F, W], // y = 5
-      [W, L, W, W, F, F, X, W], // y = 6
-      [W, W, W, W, W, W, W, W], // y = 7
+      [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W], // y = 0
+      [W, N, F, F, F, F, W, F, F, F, F, F, F, F, W], // y = 1
+      [W, F, W, W, W, F, W, F, W, W, W, W, W, F, W], // y = 2
+      [W, F, W, F, F, F, W, L, W, F, F, F, W, F, W], // y = 3
+      [W, F, W, F, W, W, W, W, W, F, W, F, W, F, W], // y = 4
+      [W, F, W, F, F, O, F, F, F, F, W, F, F, F, W], // y = 5
+      [W, F, W, W, W, W, W, W, W, F, W, W, W, F, W], // y = 6
+      [W, F, F, F, W, F, F, F, F, F, W, F, F, F, W], // y = 7
+      [W, W, W, F, W, F, W, W, W, W, W, F, W, F, W], // y = 8
+      [W, F, F, F, W, F, F, F, F, L, W, F, W, F, W], // y = 9
+      [W, F, W, W, W, W, W, F, W, W, W, F, W, F, W], // y = 10
+      [W, F, F, F, F, F, F, F, W, F, F, O, F, X, W], // y = 11
+      [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W], // y = 12
     ],
-    loopholePairs: [[{ x: 5, y: 3 }, { x: 1, y: 6 }]],
+    loopholePairs: [[{ x: 7, y: 3 }, { x: 9, y: 9 }]],
   },
 };

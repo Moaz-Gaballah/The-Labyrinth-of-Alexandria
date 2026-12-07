@@ -6,22 +6,58 @@
 .page {
      display: flex;
      justify-content: center;
-     align-items: center;
-     height: 100vh;
+     align-items: center;   
+     min-height: 100vh;
+     background-image: url('/Maze/maze-bg.png');
+     background-size: cover;
+     background-position: center;
+     background-repeat: no-repeat;
+     position: relative;
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  align-items: center;
+  gap: 24px;
+}
+
+.error {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: rgba(150, 50, 45, 0.9);
+  color: #f2ede4;
+  border-radius: 4px;
+  font-family: Inter, sans-serif;
+  z-index: 10;
 }
 .board {
-
-     width: 384px;
-     height: 384px;
      display: grid;
-     grid-template-columns: repeat(8, 1fr);
+     flex-shrink: 0;
+}
+
+app-hud {
+  display: block;   /* custom tags are inline by default, so width is ignored without this */
+  width: 300px;
+ 
 }
 
 .cell {
-     width: 48px;
-     height: 48px;
-     background-image: url("/Maze/FlOOR.svg");  
-     background-size: cover;   
+  position: relative;   
+  width: 48px;
+  height: 48px;
+}
+
+.layer {
+  position: absolute;  
+  top: 0;               
+  left: 0;
+  width: 48px;
+  height: 48px;
+  display: block;
 }
 
 .board .cell img {
