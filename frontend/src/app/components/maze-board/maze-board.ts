@@ -40,7 +40,11 @@ export class MAZEBOARD {
 
   
   constructor() {
-    if (!this.state()) this.router.navigate(['/']);
+    if (!this.state()) {
+      this.game.restoreGame().subscribe(ok => {
+        if (!ok) this.router.navigate(['/']);
+      });
+    }
     effect(() => {
       const s = this.state();
       if (s && s.status !== 'PLAYING' && !this.timer) {
