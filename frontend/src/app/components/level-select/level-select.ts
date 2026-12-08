@@ -19,6 +19,7 @@ export class LEVELSELECT implements OnInit{
   selectedLevel = signal<Level | null>(null);
   showMazeModal = signal(false);
   loadingMazes = signal(false);
+  starting = signal(false);
 
   ngOnInit(): void {
     this.fetchMazes();
@@ -44,11 +45,15 @@ export class LEVELSELECT implements OnInit{
 
   selectMaze(id: string) {
     const level = this.selectedLevel();
-    if (!level) return;
+    if (!level || this.starting()) return;
+    this.starting.set(true);
     this.mazeId.set(id);
-    this.showMazeModal.set(false);
     this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: id, level })
-      .subscribe(() => this.router.navigate(['/game']));
+      .pipe(finalize(() => this.starting.set(false)))
+      .subscribe(() => {
+        this.showMazeModal.set(false);
+        this.router.navigate(['/game']);
+      });
   }
 
   closeModal() {

@@ -323,12 +323,17 @@ footer p {
   transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
-.maze-card:hover,
+.maze-card:hover:not(:disabled),
 .maze-card:focus-visible {
   transform: translateY(-2px);
   border-color: #e6c78a;
   box-shadow: 0 0 14px rgba(230, 199, 138, 0.35);
   outline: none;
+}
+
+.maze-card:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .minimap {

@@ -93,7 +93,7 @@
         } @else {
           <div class="maze-grid">
             @for (maze of mazes(); track maze.id) {
-              <button type="button" class="maze-card" (click)="selectMaze(maze.id)">
+              <button type="button" class="maze-card" [disabled]="starting()" (click)="selectMaze(maze.id)">
                 @if (maze.cells?.length) {
                   <div class="minimap" [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'">
                     @for (row of maze.cells; track $index) {
