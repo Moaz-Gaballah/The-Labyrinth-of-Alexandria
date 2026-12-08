@@ -219,3 +219,130 @@ footer p {
     right: 16px;
   }
 }
+
+/* ---------- maze selection modal ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 3, 2, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  width: min(920px, 94vw);
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  background: rgba(24, 10, 7, 0.96);
+  border: 1px solid #e6c78a;
+  border-radius: 8px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(18px, 2.6vw, 24px);
+  color: #e6c78a;
+  letter-spacing: 0.08em;
+}
+
+.close-btn {
+  background: transparent;
+  border: 1px solid rgba(230, 199, 138, 0.45);
+  border-radius: 4px;
+  color: #e6d5b3;
+  font-size: 16px;
+  line-height: 1;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  border-color: #e6c78a;
+  color: #fff;
+}
+
+.empty {
+  margin: 24px 0;
+  color: #e6d5b3;
+}
+
+.maze-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.maze-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(40, 18, 12, 0.85);
+  border: 1px solid rgba(230, 199, 138, 0.4);
+  border-radius: 6px;
+  color: #e6d5b3;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.maze-card:hover,
+.maze-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #e6c78a;
+  box-shadow: 0 0 14px rgba(230, 199, 138, 0.35);
+  outline: none;
+}
+
+.minimap {
+  width: 210px;
+  display: grid;
+  gap: 0;
+  border: 1px solid rgba(230, 199, 138, 0.35);
+  background: #140806;
+}
+
+.mini-cell {
+  aspect-ratio: 1;
+  display: block;
+}
+
+.mini-cell.wall { background: #2c1810; }
+.mini-cell.floor { background: #c8a97e; }
+.mini-cell.entrance { background: #4caf50; }
+.mini-cell.exit { background: #ffd54f; }
+.mini-cell.well { background: #5c6bc0; }
+.mini-cell.loophole { background: #26c6da; }
+
+.maze-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.maze-name {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #e6c78a;
+}
+
+.maze-size {
+  font-size: 20px;
+  opacity: 0.85;
+  font-weight: 800;
+}

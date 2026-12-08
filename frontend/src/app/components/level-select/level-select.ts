@@ -1,7 +1,8 @@
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameService } from '../../Services/game-service';
-type Level = 'EASY' | 'MEDIUM' | 'HARD';
+import { Level, MazeSummaryDto } from '../../models/game-model';
+
 @Component({
   imports: [],
   selector: 'app-level-select',
@@ -11,19 +12,37 @@ type Level = 'EASY' | 'MEDIUM' | 'HARD';
 export class LEVELSELECT implements OnInit{
   private router = inject(Router);
   game = inject(GameService);
+  mazes = signal<MazeSummaryDto[]>([]);
   mazeId = signal('');
   playerName = signal('');
-
+  selectedLevel = signal<Level | null>(null);
+  showMazeModal = signal(false);
 
   ngOnInit(): void {
-    this.game.loadMaze().subscribe(m => this.mazeId.set(m[0]?.id ?? ''));
+    this.game.loadMaze().subscribe(m => {
+      this.mazes.set(m);
+      this.mazeId.set(m[0]?.id ?? '');
+    });
   }
 
   ngOnDestroy() { this.bgm.nativeElement.pause(); }
 
   chooseLevel(level: Level) {
-    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: this.mazeId(), level })
+    this.selectedLevel.set(level);
+    this.showMazeModal.set(true);
+  }
+
+  selectMaze(id: string) {
+    const level = this.selectedLevel();
+    if (!level) return;
+    this.mazeId.set(id);
+    this.showMazeModal.set(false);
+    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: id, level })
       .subscribe(() => this.router.navigate(['/game']));
+  }
+
+  closeModal() {
+    this.showMazeModal.set(false);
   }
 
   onName(e: Event) {
