@@ -162,6 +162,46 @@ class GameRegistryTest {
         assertFalse(registry.existsById("drop"));
     }
 
+    // ---------- Session Configs ----------
+
+    @Test
+    void saveConfig_thenFindConfig_returnsSameConfig() {
+        SessionConfig config = new SessionConfig("Moaz", "maze1", "EASY", 42L);
+
+        registry.saveConfig("g1", config);
+
+        Optional<SessionConfig> found = registry.findConfig("g1");
+        assertTrue(found.isPresent());
+        assertEquals(config, found.get());
+    }
+
+    @Test
+    void findConfig_unknownId_returnsEmpty() {
+        assertTrue(registry.findConfig("missing").isEmpty());
+    }
+
+    @Test
+    void saveConfig_sameIdTwice_replacesPreviousConfig() {
+        SessionConfig first = new SessionConfig("Moaz", "maze1", "EASY", 1L);
+        SessionConfig second = new SessionConfig("Ali", "maze2", "HARD", 2L);
+
+        registry.saveConfig("g1", first);
+        registry.saveConfig("g1", second);
+
+        assertEquals(second, registry.findConfig("g1").orElseThrow());
+    }
+
+    @Test
+    void deleteById_removesSessionAndConfig() {
+        registry.save("g1", mock(GameState.class));
+        registry.saveConfig("g1", new SessionConfig("Moaz", "maze1", "EASY", 42L));
+
+        registry.deleteById("g1");
+
+        assertTrue(registry.findById("g1").isEmpty());
+        assertTrue(registry.findConfig("g1").isEmpty());
+    }
+
     // ---------- Maze catalogue ----------
 
     @Test
@@ -223,13 +263,15 @@ class GameRegistryTest {
     // ---------- clear ----------
 
     @Test
-    void clear_removesSessionsAndMazes() {
+    void clear_removesSessionsConfigsAndMazes() {
         registry.save("g1", mock(GameState.class));
+        registry.saveConfig("g1", new SessionConfig("Moaz", "maze1", "EASY", 42L));
         registry.registerMaze(mock(MazeInfo.class));
 
         registry.clear();
 
         assertFalse(registry.existsById("g1"));
+        assertTrue(registry.findConfig("g1").isEmpty());
         assertTrue(registry.listMazes().isEmpty());
     }
 
@@ -289,5 +331,35 @@ class GameRegistryTest {
         }
 
         assertEquals(1, registry.listMazes().size());
+    }
+
+    @Test
+    void saveConfig_fromManyThreads_losesNothing() throws Exception {
+        int threads = 50;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch startGate = new CountDownLatch(1);
+
+        try {
+            List<Future<?>> futures = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                final String id = "game-" + i;
+                final SessionConfig config = new SessionConfig("Player-" + i, "maze1", "EASY", i);
+                futures.add(pool.submit(() -> {
+                    startGate.await();
+                    registry.saveConfig(id, config);
+                    return null;
+                }));
+            }
+            startGate.countDown();
+            for (Future<?> f : futures) {
+                f.get(5, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+
+        for (int i = 0; i < threads; i++) {
+            assertTrue(registry.findConfig("game-" + i).isPresent(), "config for game-" + i + " was lost");
+        }
     }
 }
