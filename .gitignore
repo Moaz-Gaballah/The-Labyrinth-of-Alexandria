@@ -75,7 +75,7 @@ out/
 bin/
 
 # VS Code (keeps shared workspace settings, ignores personal cache)
-.vscode/*
+.vscode
 
 # =========================
 # Operating System Files
