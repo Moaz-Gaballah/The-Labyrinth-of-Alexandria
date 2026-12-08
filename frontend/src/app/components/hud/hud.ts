@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameService } from '../../Services/game-service';
 @Component({
@@ -18,6 +18,7 @@ export class HUD {
       else if (event.type === 'GemCollected') this.trigger('gem');
       else if (event.type === 'TeleportedThroughLoophole') this.trigger('teleport');
     });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
   }
 
   private trigger(kind: 'life' | 'gem' | 'teleport') {
