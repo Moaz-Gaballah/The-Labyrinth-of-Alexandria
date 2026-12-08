@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { GameService } from '../../Services/game-service';
 import { Level, MazeSummaryDto } from '../../models/game-model';
 
@@ -17,12 +18,21 @@ export class LEVELSELECT implements OnInit{
   playerName = signal('');
   selectedLevel = signal<Level | null>(null);
   showMazeModal = signal(false);
+  loadingMazes = signal(false);
 
   ngOnInit(): void {
-    this.game.loadMaze().subscribe(m => {
-      this.mazes.set(m);
-      this.mazeId.set(m[0]?.id ?? '');
-    });
+    this.fetchMazes();
+  }
+
+  fetchMazes() {
+    this.loadingMazes.set(true);
+    this.game.error.set(null);
+    this.game.loadMaze()
+      .pipe(finalize(() => this.loadingMazes.set(false)))
+      .subscribe(m => {
+        this.mazes.set(m);
+        this.mazeId.set(m[0]?.id ?? '');
+      });
   }
 
   ngOnDestroy() { this.bgm.nativeElement.pause(); }

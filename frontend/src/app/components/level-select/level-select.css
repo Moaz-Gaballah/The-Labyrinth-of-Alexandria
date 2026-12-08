@@ -280,6 +280,29 @@ footer p {
   color: #e6d5b3;
 }
 
+.modal-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.retry-btn {
+  padding: 6px 18px;
+  background: rgba(40, 18, 12, 0.9);
+  border: 1px solid #e6c78a;
+  border-radius: 4px;
+  color: #e6c78a;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: rgba(230, 199, 138, 0.15);
+}
+
 .maze-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));

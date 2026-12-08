@@ -78,8 +78,18 @@
           <button type="button" class="close-btn" aria-label="Close" (click)="closeModal()">✕</button>
         </div>
 
-        @if (mazes().length === 0) {
+        @if (loadingMazes()) {
           <p class="empty">Loading mazes...</p>
+        } @else if (game.error(); as err) {
+          <div class="modal-error">
+            <p class="error">{{ err }}</p>
+            <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
+          </div>
+        } @else if (mazes().length === 0) {
+          <div class="modal-error">
+            <p class="empty">No mazes available.</p>
+            <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
+          </div>
         } @else {
           <div class="maze-grid">
             @for (maze of mazes(); track maze.id) {
