@@ -4,13 +4,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { EMPTY, Observable, Subject, Subscription, catchError, map, of, tap } from 'rxjs';
 import { Direction, DomainEventDto, GameStateDto, HudDto, MazeSummaryDto,
          MoveResponse, StartGameRequest } from '../models/game-model';
+import { environment } from '../../environments/environment';
 
 
 @Service()
 export class GameService {
      private http = inject(HttpClient);
 
-     private api = 'http://localhost:8080';
+     private api = environment.apiUrl;
 
      readonly state = signal<GameStateDto | null>(null);
      readonly hud = signal<HudDto | null>(null);
