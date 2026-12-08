@@ -109,3 +109,13 @@
 .play button:hover {
   filter: brightness(1.1);
 }
+.play {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.play button.secondary {
+  background: transparent;
+  color: #e6c78a;
+  border: 1px solid #e6c78a;
+}

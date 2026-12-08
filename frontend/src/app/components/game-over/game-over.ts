@@ -34,5 +34,7 @@ export class GAMEOVER {
     return `${mm}:${ss}`;
   }
 
-  playAgain() { this.game.restart().subscribe(() => this.router.navigate(['/'])); }
+  playAgain() { this.game.restart().subscribe(() => this.router.navigate(['/game'])); }
+
+  mainMenu() { this.router.navigate(['/']); }
 }
