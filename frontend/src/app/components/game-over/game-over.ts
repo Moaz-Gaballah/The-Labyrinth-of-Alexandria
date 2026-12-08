@@ -36,5 +36,8 @@ export class GAMEOVER {
 
   playAgain() { this.game.restart().subscribe(() => this.router.navigate(['/game'])); }
 
-  mainMenu() { this.router.navigate(['/']); }
+  mainMenu() {
+    this.game.clearGame();
+    this.router.navigate(['/']);
+  }
 }

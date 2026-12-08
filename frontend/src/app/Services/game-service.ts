@@ -26,9 +26,24 @@ export class GameService {
 
      startGame(req: StartGameRequest): Observable<GameStateDto>
      {
+          const prevId = this.state()?.gameId;
+          if (prevId) this.deleteGame(prevId).subscribe();
+
           this.playerName.set(req.playerName);
           return this.http.post<GameStateDto>(`${this.api}/games`, req)
           .pipe(tap(s => this.apply(s)), catchError(e => this.fail(e)));
+     }
+
+     deleteGame(id: string): Observable<void> {
+          return this.http.delete<void>(`${this.api}/games/${id}`).pipe(catchError(() => EMPTY));
+     }
+
+     clearGame() {
+          const id = this.state()?.gameId;
+          if (id) this.deleteGame(id).subscribe();
+          this.hudSub?.unsubscribe();
+          this.state.set(null);
+          this.hud.set(null);
      }
 
      move(direction : Direction): Observable<MoveResponse>
