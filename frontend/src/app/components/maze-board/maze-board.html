@@ -4,23 +4,31 @@
       @if (game.error()) {
         <div class="error">{{ game.error() }}</div>
       }
-      <div class="board" [style.grid-template-columns]="'repeat(' + s.maze.width + ', 48px)'">
-        @for (row of s.maze.cells; track $index; let y = $index) {
-          @for (cell of row; track $index; let x = $index) {
-            <div class="cell">
-              <img src="/Maze/{{ cell }}.svg" />
-              @if (hasGem(x, y)) {
-                <img class="layer" src="/Maze/GEM.svg" alt="" />
-              }
-              @if (isEnemy(x, y)) {
-                <img class="layer" src="/Maze/GUARDIAN.svg" alt="" />
-              }
-              @if (isHero(x, y)) {
-                <img class="layer" src="/Maze/PLAYER.svg" alt="" />
-              }
-            </div>
+      <div
+        class="camera-frame"
+        [style.--view-cols]="camera().viewCols"
+        [style.--view-rows]="camera().viewRows"
+        [style.--cam-x]="camera().camX"
+        [style.--cam-y]="camera().camY"
+      >
+        <div class="board" [style.grid-template-columns]="'repeat(' + s.maze.width + ', var(--cell-size))'">
+          @for (row of s.maze.cells; track $index; let y = $index) {
+            @for (cell of row; track $index; let x = $index) {
+              <div class="cell">
+                <img src="/Maze/{{ cell }}.svg" />
+                @if (hasGem(x, y)) {
+                  <img class="layer" src="/Maze/GEM.svg" alt="" />
+                }
+                @if (isEnemy(x, y)) {
+                  <img class="layer" src="/Maze/GUARDIAN.svg" alt="" />
+                }
+                @if (isHero(x, y)) {
+                  <img class="layer" src="/Maze/PLAYER.svg" alt="" />
+                }
+              </div>
+            }
           }
-        }
+        </div>
       </div>
     }
     <app-hud></app-hud>

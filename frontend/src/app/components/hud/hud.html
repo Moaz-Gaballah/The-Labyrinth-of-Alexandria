@@ -9,7 +9,7 @@
     }
 
     <!-- 2. Lives -->
-    <section class="lives-block">
+    <section class="lives-block" [class.flash-life]="flash() === 'life'">
       <div class="row">
         <span class="label">Lives</span>
         <span class="muted">{{ hud.lives }} / {{ hud.maxLives }}</span>
@@ -44,7 +44,7 @@
     </section>
 
     <!-- 4. Position and turn -->
-    <section class="stats">
+    <section class="stats" [class.flash-teleport]="flash() === 'teleport'">
       <div class="stat">
         <span class="label">Position</span>
         <span class="value">(x: {{ hud.position.x }}, y: {{ hud.position.y }})</span>
@@ -56,7 +56,7 @@
     </section>
 
     <!-- 5. Gems -->
-    <div class="gems">
+    <div class="gems" [class.flash-gem]="flash() === 'gem'">
       <img src="/HUD/gem.svg" alt="" />
       <span>Gems collected: {{ hud.gemsCollected }}</span>
     </div>

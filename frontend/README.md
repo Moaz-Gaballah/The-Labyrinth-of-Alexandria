@@ -1,16 +1,17 @@
 # The Labyrinth of Alexandria — Frontend
 
-The Angular client for **The Labyrinth of Alexandria**, a maze-escape game. It renders the
-landing/level-select screen, the maze board, the in-game HUD, and the game-over summary, and it
-talks to the Spring Boot REST API for all game logic.
+The Angular 22 client for **The Labyrinth of Alexandria**, a maze-escape game. It renders the
+landing/level-select screen (with mini-map maze selection), the viewport-tracked maze board,
+the live in-game HUD, and the game-over summary, communicating with the Spring Boot REST API
+for all game logic.
 
 ## Tech stack
 
 | Area | Technology |
 | --- | --- |
-| Framework | Angular 22 (standalone components, signals) |
+| Framework | Angular 22.3 (standalone components, signals, `computed`, `effect`) |
 | Language | TypeScript 6 |
-| HTTP | `HttpClient` + RxJS |
+| HTTP | `HttpClient` + RxJS 7.8 |
 | Styling | Tailwind CSS 4 + per-component CSS |
 | Tests | Vitest via the Angular unit-test builder |
 
@@ -48,12 +49,13 @@ If you have the Angular CLI installed globally you can also run `ng serve -o`.
 npm run build   # production build (default configuration)
 ```
 
-Output is written to `dist/`. The production build is minified and hashed for deployment.
+Output is written to `dist/frontend/`. The production build is minified and hashed for deployment.
 
 ### Tests
 
 ```bash
-npm test        # runs the Vitest unit tests through ng test
+npm test        # runs Vitest in watch mode
+npm run test:ci # runs Vitest once (CI mode)
 ```
 
 ### All npm scripts
@@ -63,30 +65,33 @@ npm test        # runs the Vitest unit tests through ng test
 | `npm start` | `ng serve` | Dev server on port 4200 |
 | `npm run build` | `ng build` | Production build |
 | `npm run watch` | `ng build --watch --configuration development` | Rebuild on change |
+| `npm test` | `ng test` | Run Vitest unit tests |
+| `npm run test:ci` | `ng test --watch=false` | Single-run unit tests |
 | `npm run ng` | `ng` | Run any Angular CLI command |
 
 ---
 
-## Backend connection
+## Backend connection & environments
 
-The API base URL is hardcoded in `src/app/Services/game-service.ts`:
+The API base URL is configured via Angular environment files (no hardcoded URLs in services):
 
-```ts
-private api = 'http://localhost:8080';
-```
+- **Development (`ng serve`):** `src/environments/environment.development.ts` (`apiUrl: 'http://localhost:8080'`), swapped in automatically via `fileReplacements` in `angular.json`.
+- **Production (`ng build`):** `src/environments/environment.ts` (`apiUrl: ''`, relative same-origin URLs).
 
 The frontend expects these endpoints:
 
 | Method | Endpoint | Used by |
 | --- | --- | --- |
-| `GET` | `/mazes` | Load available mazes on the level-select screen |
-| `POST` | `/games` | Start a new game |
+| `GET` | `/mazes` | Load available mazes (including `cells[][]` for mini-maps) |
+| `POST` | `/games` | Start a new game (`{ playerName, mazeId, level, seed? }`) |
+| `GET` | `/games/{gameId}` | Restore an active game after a page refresh |
 | `POST` | `/games/{gameId}/moves` | Move the hero (`{ direction }`) |
 | `GET` | `/games/{gameId}/hud` | Refresh the HUD after each state change |
-| `POST` | `/games/{gameId}/restart` | Restart after game over |
+| `POST` | `/games/{gameId}/restart` | Restart the same maze and level after game over |
+| `DELETE` | `/games/{gameId}` | Clean up abandoned or finished games on the server |
 
 > The backend must allow CORS from `http://localhost:4200` during development.
-> If the API is unreachable, the level-select screen displays **"Cannot reach the server."**
+> If `/mazes` fails to load, the maze selection modal displays the error and a **Retry** button.
 
 ---
 
@@ -94,36 +99,35 @@ The frontend expects these endpoints:
 
 ```text
 frontend/
-├── public/                     # Static assets served at the site root
-│   ├── landing_page/           # Title, level buttons, soundtrack, hover SFX, speaker icons
-│   ├── Maze/                   # Maze tiles (WALL, FLOOR, ENTRANCE, EXIT, WELL, LOOPHOLE,
-│   │                           #   PLAYER, GUARDIAN, GEM)
-│   ├── HUD/                    # Compass dial/arrow, hearts, gem icon
-│   └── Game_Over/              # Win/lose icons, level badges, stat icons
+├── public/                              # Static assets served at the site root
+│   ├── landing_page/                    # Title, level buttons, soundtrack, hover SFX, speaker icons
+│   ├── Maze/                            # Maze tiles (WALL, FLOOR, ENTRANCE, EXIT, WELL, LOOPHOLE,
+│   │                                    #   PLAYER, GUARDIAN, GEM)
+│   ├── HUD/                             # Compass dial/arrow, hearts, gem icon
+│   └── Game_Over/                       # Win/lose icons, level badges, stat icons
 ├── src/
-│   ├── index.html              # HTML shell + Google Fonts
-│   ├── main.ts                 # Bootstraps App with appConfig
-│   ├── styles.css              # Global styles (imports Tailwind)
+│   ├── environments/
+│   │   ├── environment.ts               # Production config (apiUrl: '')
+│   │   └── environment.development.ts   # Development config (apiUrl: 'http://localhost:8080')
+│   ├── index.html                       # HTML shell + Google Fonts
+│   ├── main.ts                          # Bootstraps App with appConfig
+│   ├── styles.css                       # Global styles (imports Tailwind)
 │   └── app/
-│       ├── app.ts              # Root component
+│       ├── app.ts                       # Root component
 │       ├── app.html / app.css
-│       ├── app.config.ts       # Providers: router, HttpClient, global error listeners
-│       ├── app.routes.ts       # Route table
+│       ├── app.config.ts                # Providers: router, HttpClient, global error listeners
+│       ├── app.routes.ts                # Route table
 │       ├── components/
-│       │   ├── level-select/   # Landing page: name + level selection
-│       │   ├── maze-board/     # Maze grid + keyboard movement
-│       │   ├── hud/            # Lives, compass, turn, position, gems, level
-│       │   └── game-over/      # Win/lose summary and "Play again"
+│       │   ├── level-select/            # Landing page + mini-map maze picker modal
+│       │   ├── maze-board/              # 20x15 camera viewport + keyboard movement
+│       │   ├── hud/                     # Lives, compass, turn, position, gems, event flashes
+│       │   └── game-over/               # Win/lose summary, Play Again & Main Menu
 │       ├── Services/
-│       │   └── game-service.ts # Single source of truth for API + game state
+│       │   └── game-service.ts          # Single source of truth for API, signals & sessionStorage
 │       ├── models/
-│       │   └── game-model.ts   # DTOs used by the service
-│       └── Mock/               # Local fixtures used during UI development
-│           ├── game-model.ts
-│           ├── mock-data.ts
-│           ├── hud-data.ts
-│           └── game-over-data.ts
-├── angular.json                # Angular build/serve/test configuration
+│       │   └── game-model.ts            # DTOs used by the service and components
+│       └── Mock/                        # Local fixtures used during UI development
+├── angular.json                         # Angular build/serve/test configuration
 ├── package.json
 └── tsconfig*.json
 ```
@@ -136,21 +140,19 @@ Routes are defined in `src/app/app.routes.ts`:
 
 | Path | Component | Screen |
 | --- | --- | --- |
-| `''` | `LEVELSELECT` | Landing page / choose name and level |
-| `game` | `MAZEBOARD` | Active maze |
+| `''` | `LEVELSELECT` | Landing page / choose name, difficulty, and maze mini-map |
+| `game` | `MAZEBOARD` | Active maze with HUD |
 | `game-over` | `GAMEOVER` | Results summary |
 | `**` | — | Redirects to `''` |
 
 Typical flow:
 
-1. `LEVELSELECT` loads the maze list, the player enters a name, and picks a difficulty.
-2. `GameService.startGame()` creates the game and stores its state; the app navigates to `/game`.
-3. `MAZEBOARD` renders the grid and sends moves on arrow keys; the HUD subscribes to the same service state.
-4. When `status` becomes `WON` or `LOST`, `MAZEBOARD` redirects to `/game-over` after a short delay.
-5. `GAMEOVER` reads the final score; **Play again** restarts and returns to the landing page.
-
-The app uses **standalone components** (no NgModules), **signals** for reactive state, and **constructor
-injection** via `inject()`.
+1. `LEVELSELECT` fetches the maze list (`GET /mazes`). The player enters a name and clicks a difficulty gate, opening the **Choose Your Labyrinth** modal with mini-map previews.
+2. Selecting a maze card calls `GameService.startGame()` (with a `starting` guard to prevent double-clicks) and navigates to `/game`.
+3. `MAZEBOARD` renders the 20×15 camera viewport and sends moves on Arrow/WASD keys; `HUD` listens to `GameService` signals and `events$` for flash effects.
+4. Refreshing `/game` or `/game-over` calls `GameService.restoreGame()` using `sessionStorage` (`GET /games/{id}`), redirecting to `/` only if no valid session exists.
+5. When `status` becomes `WON` or `LOST`, `MAZEBOARD` redirects to `/game-over` after 1.2s.
+6. On `GAMEOVER`, **PLAY AGAIN** calls `game.restart()` and returns to `/game`; **MAIN MENU** calls `game.clearGame()` (`DELETE /games/{id}` + clears `sessionStorage`) and returns to `/`.
 
 ---
 
@@ -158,90 +160,83 @@ injection** via `inject()`.
 
 ### `App` (`src/app/app.ts`)
 
-Root shell. Currently only hosts `<router-outlet>` so routed components render. Holds the app title signal.
+Root shell hosting `<router-outlet>`.
 
 ### `LEVELSELECT` (`components/level-select/level-select.ts`)
 
-Landing screen with the title, name input, three difficulty gates, and sound controls.
+Landing screen with title, name input, three difficulty gates, mini-map maze modal, and audio controls.
 
 | Member | Description |
 | --- | --- |
-| `ngOnInit()` | Calls `game.loadMaze()` and stores the first maze id. |
-| `chooseLevel(level)` | Starts a game with the typed name (defaults to `"Adventurer"`), then navigates to `/game`. |
-| `onName(event)` | Keeps the `playerName` signal in sync with the input. |
-| `onHover(level)` | Highlights a gate and plays the hover sound. |
-| `toggleMusic()` | Plays/pauses the background music and updates `isPlaying`. |
-| `playHoverSound()` | Plays the hover SFX only when sound is enabled. |
-| `ngOnDestroy()` | Pauses background music when leaving the screen. |
+| `ngOnInit()` / `fetchMazes()` | Loads mazes via `game.loadMaze()`, tracks `loadingMazes`, and supports retrying on error. |
+| `chooseLevel(level)` | Saves `selectedLevel` and opens the mini-map selection modal (`showMazeModal`). |
+| `selectMaze(id)` | Guarded by `starting` to prevent duplicate `POST /games` calls; starts the game and navigates to `/game`. |
+| `closeModal()` | Closes the maze selection modal. |
+| `onName(event)` | Keeps `playerName` in sync with the input. |
+| `onHover(level)` / `toggleMusic()` / `playHoverSound()` | Gate glow and audio controls; `ngOnDestroy()` pauses BGM. |
 
 ### `MAZEBOARD` (`components/maze-board/maze-board.ts`)
 
-Renders the maze cells and handles movement.
+Renders the maze inside a clamped 20×15 camera viewport and handles movement.
 
 | Member | Description |
 | --- | --- |
-| `constructor()` | Redirects home if there is no game state. An `effect` watches `status` and redirects to `/game-over` shortly after the game ends. |
-| `onKey(event)` | `@HostListener` for arrow keys; maps them to `UP/DOWN/LEFT/RIGHT` and calls `game.move()`. Uses a `busy` flag to prevent overlapping requests. |
-| `hasGem(x, y)` | True if a gem is at the cell. |
-| `isEnemy(x, y)` | True if an enemy is at the cell. |
-| `isHero(x, y)` | True if the hero is at the cell. |
-
-The template loops over `state().maze.cells`, draws a base tile per cell, then overlays gem,
-guardian, and player sprites. Cell size is a fixed `48px` grid column.
+| `camera` | `computed` viewport (`viewCols`, `viewRows`, `camX`, `camY`) centered on the hero. |
+| `constructor()` | Calls `game.restoreGame()` if `state()` is null (redirects to `/` if unavailable). An `effect` watches `status` and navigates to `/game-over` after 1.2s when the game ends. |
+| `onKey(event)` / `move(dir)` | `@HostListener` for Arrow keys and WASD; uses a `busy` flag reset in `finalize()` to prevent overlapping move requests. |
+| `hasGem(x, y)` / `isEnemy(x, y)` / `isHero(x, y)` | Coordinate helpers for rendering entity overlays. |
 
 ### `HUD` (`components/hud/hud.ts`)
 
-Side panel driven by `game.hud()` merged with `game.state()`.
+Side panel driven by `game.hud()` merged with `game.state()`, plus animated event flashes.
 
 | Member | Description |
 | --- | --- |
-| `view` | `computed` merge of the HUD and game state (adds `status` and `maxLives`); `null` until both exist. |
-| `directionLabel` | Converts `bearingDegrees` to an 8-point compass label (`N`, `NE`, …). |
-| `bearingText` | Formats the bearing as a zero-padded degrees string, e.g. `045°`. |
-| `levelText` | Capitalizes the level name, e.g. `Medium`. |
-| `heartLives` | Boolean array used to draw filled/empty hearts. |
+| `constructor()` | Subscribes to `game.events$` (`takeUntilDestroyed()`) to flash `life`, `gem`, or `teleport`, and clears any pending timer via `DestroyRef.onDestroy`. |
+| `view` | `computed` merge of `hud()` and `state()` (`status`, `maxLives`). |
+| `directionLabel` / `bearingText` | Formats `bearingDegrees` as an 8-point compass label (`N`, `NE`, …) and zero-padded degrees (`045°`). |
+| `levelText` / `heartLives` | Formats level label and boolean array for filled/empty hearts. |
 
 ### `GAMEOVER` (`components/game-over/game-over.ts`)
 
-Final results screen.
+Final results screen with **PLAY AGAIN** and **MAIN MENU** actions.
 
 | Member | Description |
 | --- | --- |
-| `constructor()` | Redirects home if there is no state to show. |
-| `gameOver` | Getter that normalizes the final stats, preferring `state.score` fields when present. |
-| `time` | Formats `elapsedSeconds` as `mm:ss`. |
-| `playAgain()` | Calls `game.restart()`, then returns to the landing page. |
+| `constructor()` | Restores the game via `game.restoreGame()` on refresh, or redirects to `/` if none exists. |
+| `gameOver` / `time` | Normalizes final score stats and formats `elapsedSeconds` as `mm:ss`. |
+| `playAgain()` | Calls `game.restart()` and navigates to `/game`. |
+| `mainMenu()` | Calls `game.clearGame()` (`DELETE /games/{id}` + clears `sessionStorage`) and navigates to `/`. |
 
 ---
 
 ## `GameService` (`src/app/Services/game-service.ts`)
 
-A root-level injectable service and the **single source of truth** for game state. Components
-inject it and read its signals directly.
+Root-level injectable service and **single source of truth** for game state and API calls.
 
 ### State
 
 | Member | Type | Description |
 | --- | --- | --- |
 | `state` | `signal<GameStateDto \| null>` | Latest full game state. |
-| `hud` | `signal<HudDto \| null>` | Latest HUD data. |
+| `hud` | `signal<HudDto \| null>` | Latest HUD projection. |
 | `error` | `signal<string \| null>` | Human-readable error shown by the UI. |
-| `playerName` | `signal<string>` | Name entered on the landing page (used on the game-over card). |
+| `playerName` | `signal<string>` | Name entered on the landing page. |
 | `events$` | `Subject<DomainEventDto>` | Emits domain events returned by each move. |
 
 ### Methods
 
 | Method | Description |
 | --- | --- |
-| `loadMaze(): Observable<MazeSummaryDto[]>` | `GET /mazes` — available mazes for the level-select screen. |
-| `startGame(req: StartGameRequest): Observable<GameStateDto>` | `POST /games` — stores the player name, applies the returned state, and fetches the HUD. |
-| `move(direction: Direction): Observable<MoveResponse>` | `POST /games/{id}/moves` — applies the new state, emits each event on `events$`, and refreshes the HUD. Returns `EMPTY` if there is no active game. |
-| `restart(): Observable<GameStateDto>` | `POST /games/{id}/restart` — resets and applies the new state. Returns `EMPTY` if there is no game. |
-| `apply(state)` *(private)* | Sets `state`, clears the error, and (re)subscribes to the HUD endpoint. |
-| `fail(error)` *(private)* | Maps HTTP failures to friendly messages (`Illegal move.`, `Game not found.`, `The game is already finished.`, `Cannot reach the server.`), stores them in `error`, and returns `EMPTY`. |
-
-`move` is guarded so only one request runs at a time by `MAZEBOARD`; the service itself is stateless
-apart from its signals.
+| `loadMaze()` | `GET /mazes` — fetches available mazes for the mini-map picker. |
+| `startGame(req)` | Deletes any previous active game, calls `POST /games`, stores `playerName`, and applies state. |
+| `move(direction)` | `POST /games/{id}/moves` — applies new state, emits move events on `events$`, and refreshes HUD. |
+| `restart()` | `POST /games/{id}/restart` — resets and applies the new state for the same maze/level. |
+| `deleteGame(id)` | `DELETE /games/{id}` — best-effort cleanup (silently ignores cleanup errors). |
+| `clearGame()` | Calls `deleteGame()`, clears `sessionStorage`, unsubscribes `hudSub`, and resets `state`/`hud`. |
+| `restoreGame()` | Reads `gameId`/`playerName` from `sessionStorage` and calls `GET /games/{id}` to restore state. |
+| `apply(state)` *(private)* | Updates `state`, clears `error`, persists to `sessionStorage`, and (re)subscribes to `GET /games/{id}/hud`. |
+| `fail(error)` *(private)* | Maps HTTP failures (`400`, `404`, `409`, network) to friendly messages, sets `error`, and returns `EMPTY`. |
 
 ---
 
@@ -256,35 +251,16 @@ apart from its signals.
 | `Position` | `{ x, y }` grid coordinates |
 | `GameStateDto` | Full game snapshot: id, status, level, turn, lives, hero/enemies/gems positions, maze grid, max lives, optional score. |
 | `HudDto` | HUD payload: lives, position, turn, `bearingDegrees`, gems, level. |
-| `MazeSummaryDto` | `{ id, name, width, height }` |
+| `MazeSummaryDto` | `{ id, name, width, height, cells? }` |
 | `StartGameRequest` | `{ playerName, mazeId, level, seed? }` |
 | `DomainEventDto` | `{ type, payload }` — one event emitted per move. |
 | `MoveResponse` | `{ state, events }` — returned by the move endpoint. |
-
-> **Note:** `src/app/Mock/game-model.ts` contains a smaller, older copy of the same types used by
-> the mock data. New code should import from `src/app/models/game-model.ts`; the service and most
-> components already do.
-
----
-
-## Mock data (`src/app/Mock/`)
-
-Fixtures used while building the UI without the backend:
-
-- **`mock-data.ts`** — `MOCK_STATE`, a complete 15×13 maze with hero, enemies, gems, wells, and a loophole pair.
-- **`hud-data.ts`** — `HudData` interface and `MOCK_HUD` sample values.
-- **`game-over-data.ts`** — `GameOverData` interface and `MOCK_GAME_OVER` sample results.
-
-These are reference data only; the live components read from `GameService`.
 
 ---
 
 ## Assets
 
-Assets in `public/` are served from `/`, so templates reference them directly, e.g.
-`<img src="/Maze/WALL.svg">`. Maze tiles are named after the `CellType` value, which lets the
-template build the sprite path as `/Maze/{{ cell }}.svg`. Overlays use `GEM.svg`,
-`GUARDIAN.svg`, and `PLAYER.svg`.
+Assets in `public/` are served from `/`, e.g. `<img src="/Maze/WALL.svg">`. Maze tiles are named after the `CellType` value (`/Maze/{{ cell }}.svg`), with overlays for `GEM.svg`, `GUARDIAN.svg`, and `PLAYER.svg`.
 
 ---
 
@@ -294,5 +270,5 @@ template build the sprite path as `/Maze/{{ cell }}.svg`. Overlays use `GEM.svg`
 | --- | --- |
 | `Cannot reach the server.` | Start the backend on `localhost:8080` and confirm CORS allows `localhost:4200`. |
 | `npm install` fails on Node version | Use the current Node.js LTS. |
-| Blank page after refresh on `/game` | State lives in memory only; reloading clears it and the board redirects to the landing page. |
-| Port 4200 in use | `ng serve --port 4300` (or any free port). |
+| Refreshing `/game` redirects to `/` | Confirm the backend implements `GET /games/{id}` and `sessionStorage` is enabled. |
+| Port 4200 in use | Run `ng serve --port 4300` (or any free port). |

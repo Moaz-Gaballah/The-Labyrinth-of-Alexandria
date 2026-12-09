@@ -69,4 +69,49 @@
     <audio #bgm src="/landing_page/bg-soundtrack.mp3" loop></audio>
     <audio #hoverSfx src="/landing_page/hover.wav" preload="auto"></audio>
   </footer>
+
+  @if (showMazeModal()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Choose a maze" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Choose Your Labyrinth</h2>
+          <button type="button" class="close-btn" aria-label="Close" (click)="closeModal()">✕</button>
+        </div>
+
+        @if (loadingMazes()) {
+          <p class="empty">Loading mazes...</p>
+        } @else if (game.error(); as err) {
+          <div class="modal-error">
+            <p class="error">{{ err }}</p>
+            <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
+          </div>
+        } @else if (mazes().length === 0) {
+          <div class="modal-error">
+            <p class="empty">No mazes available.</p>
+            <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
+          </div>
+        } @else {
+          <div class="maze-grid">
+            @for (maze of mazes(); track maze.id) {
+              <button type="button" class="maze-card" [disabled]="starting()" (click)="selectMaze(maze.id)">
+                @if (maze.cells?.length) {
+                  <div class="minimap" [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'">
+                    @for (row of maze.cells; track $index) {
+                      @for (cell of row; track $index) {
+                        <span class="mini-cell" [class]="cell.toLowerCase()"></span>
+                      }
+                    }
+                  </div>
+                }
+                <div class="maze-info">
+                  <span class="maze-name">{{ maze.name }}</span>
+                  <span class="maze-size">{{ maze.width }} × {{ maze.height }}</span>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
 </main>

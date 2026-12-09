@@ -19,7 +19,7 @@ export class MAZEBOARD {
   state = this.game.state;
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
-  
+
   constructor() {
     if (!this.state()) this.router.navigate(['/']);
     effect(() => {

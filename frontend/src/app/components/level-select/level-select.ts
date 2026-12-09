@@ -1,7 +1,9 @@
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { GameService } from '../../Services/game-service';
-type Level = 'EASY' | 'MEDIUM' | 'HARD';
+import { Level, MazeSummaryDto } from '../../models/game-model';
+
 @Component({
   imports: [],
   selector: 'app-level-select',
@@ -11,19 +13,51 @@ type Level = 'EASY' | 'MEDIUM' | 'HARD';
 export class LEVELSELECT implements OnInit{
   private router = inject(Router);
   game = inject(GameService);
+  mazes = signal<MazeSummaryDto[]>([]);
   mazeId = signal('');
   playerName = signal('');
-
+  selectedLevel = signal<Level | null>(null);
+  showMazeModal = signal(false);
+  loadingMazes = signal(false);
+  starting = signal(false);
 
   ngOnInit(): void {
-    this.game.loadMaze().subscribe(m => this.mazeId.set(m[0]?.id ?? ''));
+    this.fetchMazes();
+  }
+
+  fetchMazes() {
+    this.loadingMazes.set(true);
+    this.game.error.set(null);
+    this.game.loadMaze()
+      .pipe(finalize(() => this.loadingMazes.set(false)))
+      .subscribe(m => {
+        this.mazes.set(m);
+        this.mazeId.set(m[0]?.id ?? '');
+      });
   }
 
   ngOnDestroy() { this.bgm.nativeElement.pause(); }
 
   chooseLevel(level: Level) {
-    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: this.mazeId(), level })
-      .subscribe(() => this.router.navigate(['/game']));
+    this.selectedLevel.set(level);
+    this.showMazeModal.set(true);
+  }
+
+  selectMaze(id: string) {
+    const level = this.selectedLevel();
+    if (!level || this.starting()) return;
+    this.starting.set(true);
+    this.mazeId.set(id);
+    this.game.startGame({ playerName: this.playerName().trim() || "Adventurer", mazeId: id, level })
+      .pipe(finalize(() => this.starting.set(false)))
+      .subscribe(() => {
+        this.showMazeModal.set(false);
+        this.router.navigate(['/game']);
+      });
+  }
+
+  closeModal() {
+    this.showMazeModal.set(false);
   }
 
   onName(e: Event) {
