@@ -1,4 +1,4 @@
-FRONTEND_DIR = frontend
+FRONTEND_DIR = client
 BACKEND_DIR = server
 
 BACK_CMD = mvn spring-boot:run
