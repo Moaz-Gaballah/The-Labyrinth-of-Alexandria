@@ -225,6 +225,20 @@ public class GameFacadeImpl implements GameFacade {
     /**
      * {@inheritDoc}
      *
+     * @param gameId non-blank game session identifier
+     * @return stored {@link SessionConfig}
+     * @throws IllegalArgumentException if {@code gameId} is blank
+     * @throws NoSuchElementException if no session or configuration exists for {@code gameId}
+     */
+    @Override
+    public SessionConfig getSessionConfig(String gameId) {
+        getGame(gameId);
+        return requireConfig(gameId);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
      * @return unmodifiable list of {@link MazeInfo} entries
      */
     @Override

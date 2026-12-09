@@ -6,6 +6,7 @@ import com.alexu.cse223.labyrinth.domain.events.HudState;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
+import com.alexu.cse223.labyrinth.domain.repository.SessionConfig;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -89,6 +90,17 @@ public interface GameFacade {
      * @throws NoSuchElementException if no session exists for {@code gameId}
      */
     void deleteGame(String gameId);
+
+    /**
+     * Retrieves the initial {@link SessionConfig} metadata (player name, maze id, level id, seed)
+     * for an existing game session.
+     *
+     * @param gameId non-blank game session identifier
+     * @return stored {@link SessionConfig}, never {@code null}
+     * @throws IllegalArgumentException if {@code gameId} is {@code null}/blank
+     * @throws NoSuchElementException if no session or configuration exists for {@code gameId}
+     */
+    SessionConfig getSessionConfig(String gameId);
 
     /**
      * Lists metadata for all available shipped mazes registered in the catalogue.

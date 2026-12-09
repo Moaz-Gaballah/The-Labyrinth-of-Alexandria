@@ -360,6 +360,29 @@ class GameFacadeImplTest {
         verify(gameRepository, never()).deleteById(any());
     }
 
+    // ---------- getSessionConfig ----------
+
+    @Test
+    void getSessionConfig_existingSession_returnsConfig() {
+        SessionConfig expected = new SessionConfig("Moaz", "maze1", "MEDIUM", 55L);
+        when(gameRepository.findById("g1")).thenReturn(Optional.of(mock(GameState.class)));
+        when(gameRepository.findConfig("g1")).thenReturn(Optional.of(expected));
+
+        assertEquals(expected, facade.getSessionConfig("g1"));
+    }
+
+    @Test
+    void getSessionConfig_blankOrMissing_throwsExpectedException() {
+        assertThrows(IllegalArgumentException.class, () -> facade.getSessionConfig(" "));
+
+        when(gameRepository.findById("missing")).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class, () -> facade.getSessionConfig("missing"));
+
+        when(gameRepository.findById("g1")).thenReturn(Optional.of(mock(GameState.class)));
+        when(gameRepository.findConfig("g1")).thenReturn(Optional.empty());
+        assertThrows(NoSuchElementException.class, () -> facade.getSessionConfig("g1"));
+    }
+
     // ---------- listMazes ----------
 
     @Test
