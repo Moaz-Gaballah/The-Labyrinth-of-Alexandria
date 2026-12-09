@@ -73,7 +73,9 @@ public class HudAdapterImpl implements HudAdapter {
                 .map(Gem::position)
                 .toList();
 
-        GameStateDto.ScoreDto score = new GameStateDto.ScoreDto(
+        GameStateDto.ScoreDto score = (state.status() == GameStatus.IN_PROGRESS)
+                ? null
+                : new GameStateDto.ScoreDto(
                 state.hero().gemsCollected(),
                 state.turn(),
                 state.hero().lives(),
