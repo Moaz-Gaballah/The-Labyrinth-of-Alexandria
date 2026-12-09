@@ -19,9 +19,9 @@ export class MAZEBOARD {
   state = this.game.state;
   camera = computed(() => {
     const s = this.state();
-    if (!s) return { viewCols: 15, viewRows: 13, camX: 0, camY: 0 };
-    const viewCols = Math.min(15, s.maze.width);
-    const viewRows = Math.min(13, s.maze.height);
+    if (!s) return { viewCols: 20, viewRows: 14, camX: 0, camY: 0 };
+    const viewCols = Math.min(20, s.maze.width);
+    const viewRows = Math.min(14, s.maze.height);
     const camX = Math.max(0, Math.min(s.maze.width - viewCols, s.hero.x - Math.floor(viewCols / 2)));
     const camY = Math.max(0, Math.min(s.maze.height - viewRows, s.hero.y - Math.floor(viewRows / 2)));
     return { viewCols, viewRows, camX, camY };

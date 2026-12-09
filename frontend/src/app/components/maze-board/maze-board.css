@@ -5,7 +5,8 @@
 
 .page {
      display: flex;
-     justify-content: center;
+     /* justify-content: center; */
+     padding-left: 50px;
      align-items: center;   
      min-height: 100vh;
      background-image: url('/Maze/maze-bg.png');
