@@ -85,14 +85,14 @@
             <p class="error">{{ err }}</p>
             <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
           </div>
-        } @else if (mazes().length === 0) {
+        } @else if (filteredMazes().length === 0) {
           <div class="modal-error">
             <p class="empty">No mazes available.</p>
             <button type="button" class="retry-btn" (click)="fetchMazes()">Retry</button>
           </div>
         } @else {
           <div class="maze-grid">
-            @for (maze of mazes(); track maze.id) {
+            @for (maze of filteredMazes(); track maze.id) {
               <button type="button" class="maze-card" [disabled]="starting()" (click)="selectMaze(maze.id)">
                 @if (maze.cells?.length) {
                   <div class="minimap" [style.grid-template-columns]="'repeat(' + maze.width + ', 1fr)'">

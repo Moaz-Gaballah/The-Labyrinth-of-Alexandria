@@ -265,7 +265,7 @@ class GameEngineTest {
 
         engine.move(state, Direction.RIGHT);
 
-        assertEquals(new Position(1, 0), enemy.position());
+        assertFalse(new Position(1, 0).equals(enemy.position()));
         assertEquals(maze.entrance(), state.hero().position());
         assertEquals(Hero.INITIAL_LIVES - 1, state.hero().lives());
         assertFalse(log.drain().stream().noneMatch(LifeLost.class::isInstance));

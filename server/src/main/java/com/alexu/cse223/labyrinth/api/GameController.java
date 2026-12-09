@@ -1,16 +1,25 @@
 package com.alexu.cse223.labyrinth.api;
 
 import com.alexu.cse223.labyrinth.api.dto.CreateGameRequest;
+import com.alexu.cse223.labyrinth.api.dto.DomainEventDto;
 import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
 import com.alexu.cse223.labyrinth.api.dto.HudDto;
 import com.alexu.cse223.labyrinth.api.dto.MoveRequest;
 import com.alexu.cse223.labyrinth.api.dto.MoveResponse;
 import com.alexu.cse223.labyrinth.domain.adapter.HudAdapter;
+import com.alexu.cse223.labyrinth.domain.events.EventLog;
+import com.alexu.cse223.labyrinth.domain.events.GameEnded;
+import com.alexu.cse223.labyrinth.domain.events.GameEvent;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.HeroMoved;
 import com.alexu.cse223.labyrinth.domain.events.HudState;
+import com.alexu.cse223.labyrinth.domain.events.LifeLost;
+import com.alexu.cse223.labyrinth.domain.events.TeleportedThroughLoophole;
 import com.alexu.cse223.labyrinth.domain.model.GameState;
 import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
 import com.alexu.cse223.labyrinth.facade.GameFacade;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +47,7 @@ public class GameController {
 
     private final GameFacade gameFacade;
     private final HudAdapter hudAdapter;
+    private final EventLog eventLog;
 
     /**
      * Creates the controller wired with the game facade and DTO adapter.
@@ -46,8 +56,18 @@ public class GameController {
      * @param hudAdapter adapter converting domain models to REST DTOs
      */
     public GameController(GameFacade gameFacade, HudAdapter hudAdapter) {
+        this(gameFacade, hudAdapter, null);
+    }
+
+    @Autowired
+    public GameController(
+            GameFacade gameFacade,
+            HudAdapter hudAdapter,
+            @Autowired(required = false) EventLog eventLog
+    ) {
         this.gameFacade = gameFacade;
         this.hudAdapter = hudAdapter;
+        this.eventLog = eventLog;
     }
 
     /**
@@ -101,11 +121,36 @@ public class GameController {
      */
     @PostMapping("/games/{id}/moves")
     public MoveResponse move(@PathVariable String id, @Valid @RequestBody MoveRequest request) {
+        if (eventLog != null) {
+            eventLog.drain();
+        }
         GameState state = gameFacade.move(id, request.direction());
         String levelId = gameFacade.getSessionConfig(id).levelId();
         GameStateDto dto = hudAdapter.toGameStateDto(id, levelId, state);
-        // TODO: include turn events from EventBus once per-turn event capture is wired
-        return new MoveResponse(dto, List.of());
+        List<DomainEventDto> events = (eventLog == null)
+                ? List.of()
+                : eventLog.drain().stream().map(GameController::toEventDto).toList();
+        return new MoveResponse(dto, events);
+    }
+
+    private static DomainEventDto toEventDto(GameEvent event) {
+        if (event instanceof HeroMoved e) {
+            return new DomainEventDto("HeroMoved",
+                    java.util.Map.of("from", e.from(), "to", e.to(), "turn", e.turn()));
+        } else if (event instanceof LifeLost e) {
+            return new DomainEventDto("LifeLost",
+                    java.util.Map.of("respawn", e.respawn(), "livesLeft", e.livesLeft()));
+        } else if (event instanceof GemCollected e) {
+            return new DomainEventDto("GemCollected",
+                    java.util.Map.of("gems", e.gems(), "livesLeft", e.livesLeft()));
+        } else if (event instanceof TeleportedThroughLoophole e) {
+            return new DomainEventDto("TeleportedThroughLoophole",
+                    java.util.Map.of("from", e.from(), "to", e.to()));
+        } else if (event instanceof GameEnded e) {
+            return new DomainEventDto("GameEnded",
+                    java.util.Map.of("won", e.won(), "turns", e.turns()));
+        }
+        return new DomainEventDto(event.getClass().getSimpleName(), java.util.Map.of());
     }
 
     /**

@@ -158,11 +158,91 @@ public class GameEngine {
         return false;
     }
 
+    private void teleportEnemiesAway(GameState state) {
+        Position entrance = state.maze().entrance();
+        java.util.List<Position> candidates = new java.util.ArrayList<>();
+        java.util.List<Position> fallback = new java.util.ArrayList<>();
+        for (Position cell : state.maze().floorCells()) {
+            if (state.maze().isEnemyWalkable(cell)
+                    && !state.maze().exits().contains(cell)
+                    && !cell.equals(entrance)) {
+                int dist = Math.abs(cell.x() - entrance.x()) + Math.abs(cell.y() - entrance.y());
+                if (dist >= 4) {
+                    candidates.add(cell);
+                } else {
+                    fallback.add(cell);
+                }
+            }
+        }
+        java.util.List<Position> pool = candidates.size() >= state.enemies().size()
+                ? candidates
+                : new java.util.ArrayList<>();
+        if (pool.isEmpty()) {
+            pool.addAll(candidates);
+            pool.addAll(fallback);
+        }
+        Set<Position> blocked = new HashSet<>();
+        for (MovableEnemy enemy : state.enemies()) {
+            java.util.List<Position> safe = new java.util.ArrayList<>();
+            for (Position candidate : pool) {
+                blocked.add(candidate);
+                if (isExitReachableWithout(state, blocked)) {
+                    safe.add(candidate);
+                }
+                blocked.remove(candidate);
+            }
+            Position dest;
+            if (!safe.isEmpty()) {
+                dest = safe.get(random.nextInt(safe.size()));
+                pool.remove(dest);
+            } else if (!pool.isEmpty()) {
+                dest = pool.remove(random.nextInt(pool.size()));
+            } else {
+                continue;
+            }
+            enemy.moveTo(dest);
+            blocked.add(dest);
+        }
+    }
+
+    private static boolean isExitReachableWithout(GameState state, Set<Position> blocked) {
+        Position start = state.maze().entrance();
+        java.util.List<Position> exits = state.maze().exits();
+        if (exits.isEmpty()) {
+            return true;
+        }
+        Set<Position> visited = new HashSet<>();
+        java.util.Deque<Position> queue = new java.util.ArrayDeque<>();
+        visited.add(start);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            Position cur = queue.poll();
+            if (exits.contains(cur)) {
+                return true;
+            }
+            for (Direction dir : Direction.values()) {
+                Position next = step(cur, dir);
+                if (state.maze().contains(next)
+                        && !visited.contains(next)
+                        && !blocked.contains(next)
+                        && state.maze().cellAt(next) != Cell.WALL
+                        && state.maze().cellAt(next) != Cell.WELL) {
+                    visited.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return false;
+    }
+
     private void loseLife(GameState state) {
         state.hero().loseLife();
         int livesLeft = state.hero().lives();
         Position respawn = state.maze().entrance();
         state.hero().moveTo(respawn);
+        if (livesLeft > 0) {
+            teleportEnemiesAway(state);
+        }
         bus.publish(new LifeLost(respawn, livesLeft));
         if (livesLeft == 0) {
             finish(state, GameStatus.LOST);

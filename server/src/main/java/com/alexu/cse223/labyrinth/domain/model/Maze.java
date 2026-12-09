@@ -165,7 +165,11 @@ public class Maze implements MazeView {
      */
     @Override
     public boolean isEnemyWalkable(Position position) {
-        return contains(position) && cellAt(position) != Cell.WALL;
+        if (!contains(position)) {
+            return false;
+        }
+        Cell cell = cellAt(position);
+        return cell != Cell.WALL && cell != Cell.WELL && cell != Cell.LOOPHOLE;
     }
 
     /**
