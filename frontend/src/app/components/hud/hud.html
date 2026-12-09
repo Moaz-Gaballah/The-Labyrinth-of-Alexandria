@@ -1,7 +1,7 @@
 @if (view(); as hud) {
   <div class="hud">
     <!-- 1. Banner, only when the game is finished -->
-    @if (hud.status !== 'PLAYING') {
+    @if (hud.status !== 'IN_PROGRESS') {
       <div class="banner" [class.won]="hud.status === 'WON'" [class.lost]="hud.status === 'LOST'">
         <span>Game over</span>
         <span class="result">{{ hud.status }}</span>
