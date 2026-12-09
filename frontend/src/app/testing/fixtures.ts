@@ -24,7 +24,7 @@ export function makeMaze(width = 15, height = 13) {
 export function makeState(overrides: Partial<GameStateDto> = {}): GameStateDto {
   return {
     gameId: 'game-1',
-    status: 'PLAYING',
+    status: 'IN_PROGRESS',
     level: 'EASY',
     turn: 0,
     lives: 3,

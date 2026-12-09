@@ -1,4 +1,4 @@
-import { Component, DestroyRef, effect, HostListener, inject, input } from '@angular/core';
+import { Component, computed, DestroyRef, effect, HostListener, inject, input } from '@angular/core';
 import { GameStateDto } from '../../Mock/game-model';
 import { MOCK_STATE } from '../../Mock/mock-data'
 import { HUD } from '../hud/hud';
@@ -17,6 +17,15 @@ export class MAZEBOARD {
   game = inject(GameService);
   private router = inject(Router);
   state = this.game.state;
+  camera = computed(() => {
+    const s = this.state();
+    if (!s) return { viewCols: 11, viewRows: 9, camX: 0, camY: 0 };
+    const viewCols = Math.min(11, s.maze.width);
+    const viewRows = Math.min(9, s.maze.height);
+    const camX = Math.max(0, Math.min(s.maze.width - viewCols, s.hero.x - Math.floor(viewCols / 2)));
+    const camY = Math.max(0, Math.min(s.maze.height - viewRows, s.hero.y - Math.floor(viewRows / 2)));
+    return { viewCols, viewRows, camX, camY };
+  });
   private busy = false;
   private timer?: ReturnType<typeof setTimeout>;
 
