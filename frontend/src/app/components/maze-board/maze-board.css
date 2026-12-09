@@ -5,7 +5,8 @@
 
 .page {
      display: flex;
-     justify-content: center;
+     /* justify-content: center; */
+     padding-left: 50px;
      align-items: center;   
      min-height: 100vh;
      background-image: url('/Maze/maze-bg.png');
@@ -79,6 +80,39 @@ app-hud {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.enemy-minimap {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 144px;
+  aspect-ratio: 1;
+  display: grid;
+  gap: 0;
+  padding: 6px;
+  background: rgba(18, 13, 9, 0.88);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.mm-cell {
+  width: 100%;
+  height: 100%;
+  background: rgba(235, 223, 200, 0.14);
+}
+
+.mm-cell.mm-wall {
+  background: rgba(25, 19, 13, 0.92);
+}
+
+.mm-cell.mm-enemy {
+  background: #e53935;
+  box-shadow: 0 0 4px #ff5252;
+  border-radius: 50%;
 }
 
 @media (max-width: 900px) {

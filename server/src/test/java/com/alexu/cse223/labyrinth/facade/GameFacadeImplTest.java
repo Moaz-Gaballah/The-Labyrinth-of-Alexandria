@@ -114,7 +114,7 @@ class GameFacadeImplTest {
 
         when(levelRegistry.get("EASY")).thenReturn(mock(EnemyMovementStrategy.class));
         when(mazeSource.load("maze1")).thenReturn(maze);
-        when(enemyPlacer.choosePositions(eq(maze), eq(3), any(RandomSource.class)))
+        when(enemyPlacer.choosePositions(eq(maze), anyInt(), any(RandomSource.class)))
                 .thenReturn(spawnPositions);
         when(enemyFactory.create(spawnPositions.get(0))).thenReturn(enemy1);
         when(enemyFactory.create(spawnPositions.get(1))).thenReturn(enemy2);
@@ -143,7 +143,7 @@ class GameFacadeImplTest {
         Maze maze = sampleMaze();
         when(levelRegistry.get("MEDIUM")).thenReturn(mock(EnemyMovementStrategy.class));
         when(mazeSource.load("maze1")).thenReturn(maze);
-        when(enemyPlacer.choosePositions(eq(maze), eq(3), any(RandomSource.class)))
+        when(enemyPlacer.choosePositions(eq(maze), anyInt(), any(RandomSource.class)))
                 .thenReturn(List.of());
         when(gameRepository.save(any(), any(GameState.class)))
                 .thenAnswer(inv -> inv.getArgument(1));

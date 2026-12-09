@@ -4,7 +4,9 @@ import com.alexu.cse223.labyrinth.domain.adapter.MazeSource;
 import com.alexu.cse223.labyrinth.domain.creation.EnemyFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.engine.GameOverException;
+import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
 import com.alexu.cse223.labyrinth.domain.engine.IllegalMoveException;
+import com.alexu.cse223.labyrinth.domain.events.EventBus;
 import com.alexu.cse223.labyrinth.domain.events.HudProjector;
 import com.alexu.cse223.labyrinth.domain.events.HudState;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
@@ -19,8 +21,10 @@ import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
 import com.alexu.cse223.labyrinth.domain.repository.GameRegistry;
 import com.alexu.cse223.labyrinth.domain.repository.GameRepository;
 import com.alexu.cse223.labyrinth.domain.repository.SessionConfig;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyPlacer;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -45,6 +49,16 @@ public class GameFacadeImpl implements GameFacade {
 
     private static final int DEFAULT_ENEMY_COUNT = 3;
 
+    private static int enemyCountForLevel(String levelId, long seed) {
+        RandomSource rng = new SeededRandomSource(seed);
+        return switch (levelId) {
+            case "EASY" -> 1 + rng.nextInt(3);
+            case "MEDIUM" -> 2 + rng.nextInt(3);
+            case "HARD" -> 3 + rng.nextInt(4);
+            default -> DEFAULT_ENEMY_COUNT;
+        };
+    }
+
     private final GameEngine gameEngine;
     private final GameRepository gameRepository;
     private final LevelRegistry levelRegistry;
@@ -52,17 +66,11 @@ public class GameFacadeImpl implements GameFacade {
     private final MazeSource mazeSource;
     private final EnemyFactory enemyFactory;
     private final EnemyPlacer enemyPlacer;
+    private final GemSpawner gemSpawner;
+    private final EventBus eventBus;
 
     /**
      * Creates a facade wired with its required domain and repository collaborators.
-     *
-     * @param gameEngine domain turn engine executing hero and enemy turns
-     * @param gameRepository repository storing active {@link GameState} and {@link SessionConfig}
-     * @param levelRegistry registry mapping difficulty level ids to movement strategies
-     * @param gameRegistry singleton registry providing the maze catalogue
-     * @param mazeSource loader providing validated {@link Maze} instances by id
-     * @param enemyFactory factory creating {@link MovableEnemy} instances at spawn positions
-     * @param enemyPlacer placement strategy selecting valid initial enemy coordinates
      */
     public GameFacadeImpl(
             GameEngine gameEngine,
@@ -73,6 +81,22 @@ public class GameFacadeImpl implements GameFacade {
             EnemyFactory enemyFactory,
             EnemyPlacer enemyPlacer
     ) {
+        this(gameEngine, gameRepository, levelRegistry, gameRegistry,
+                mazeSource, enemyFactory, enemyPlacer, null, null);
+    }
+
+    @Autowired
+    public GameFacadeImpl(
+            GameEngine gameEngine,
+            GameRepository gameRepository,
+            LevelRegistry levelRegistry,
+            GameRegistry gameRegistry,
+            MazeSource mazeSource,
+            EnemyFactory enemyFactory,
+            EnemyPlacer enemyPlacer,
+            GemSpawner gemSpawner,
+            EventBus eventBus
+    ) {
         this.gameEngine = gameEngine;
         this.gameRepository = gameRepository;
         this.levelRegistry = levelRegistry;
@@ -80,6 +104,8 @@ public class GameFacadeImpl implements GameFacade {
         this.mazeSource = mazeSource;
         this.enemyFactory = enemyFactory;
         this.enemyPlacer = enemyPlacer;
+        this.gemSpawner = gemSpawner;
+        this.eventBus = eventBus;
     }
 
     /**
@@ -109,8 +135,8 @@ public class GameFacadeImpl implements GameFacade {
         long effectiveSeed = (seed != null) ? seed : ThreadLocalRandom.current().nextLong();
         String gameId = UUID.randomUUID().toString();
 
-        // TODO: use strategy.enemyCount() once Member B adds it to EnemyMovementStrategy
-        GameState initialState = buildInitialState(mazeId, DEFAULT_ENEMY_COUNT, effectiveSeed);
+        int enemyCount = enemyCountForLevel(levelId, effectiveSeed);
+        GameState initialState = buildInitialState(mazeId, enemyCount, effectiveSeed);
         gameRepository.saveConfig(gameId, new SessionConfig(playerName, mazeId, levelId, effectiveSeed));
         gameRepository.save(gameId, initialState);
 
@@ -138,7 +164,14 @@ public class GameFacadeImpl implements GameFacade {
         }
 
         GameState current = getGame(gameId);
-        gameEngine.move(current, direction);
+        if (gemSpawner != null && eventBus != null) {
+            SessionConfig config = requireConfig(gameId);
+            EnemyMovementStrategy strategy = levelRegistry.get(config.levelId());
+            RandomSource turnRandom = new SeededRandomSource(config.seed() + current.turn());
+            new GameEngine(strategy, turnRandom, gemSpawner, eventBus).move(current, direction);
+        } else {
+            gameEngine.move(current, direction);
+        }
         return gameRepository.save(gameId, current);
     }
 

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { GameService } from '../../Services/game-service';
@@ -20,6 +20,13 @@ export class LEVELSELECT implements OnInit{
   showMazeModal = signal(false);
   loadingMazes = signal(false);
   starting = signal(false);
+  filteredMazes = computed(() => {
+    const level = this.selectedLevel();
+    const all = this.mazes();
+    if (!level) return all;
+    const prefix = level.toLowerCase() + '-';
+    return all.filter(m => m.id.startsWith(prefix));
+  });
 
   ngOnInit(): void {
     this.fetchMazes();

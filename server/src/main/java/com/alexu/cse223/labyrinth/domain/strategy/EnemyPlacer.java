@@ -4,8 +4,12 @@ import com.alexu.cse223.labyrinth.domain.model.MazeView;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Selects initial spawn positions for enemies in a maze.
@@ -50,11 +54,56 @@ public class EnemyPlacer {
         }
 
         List<Position> chosen = new ArrayList<>();
+        Set<Position> blocked = new HashSet<>();
         for (int i = 0; i < count; i++) {
-            int index = random.nextInt(candidates.size());
-            chosen.add(candidates.remove(index));
+            List<Position> nonBlocking = new ArrayList<>();
+            for (Position candidate : candidates) {
+                blocked.add(candidate);
+                if (isExitReachableWithout(maze, blocked)) {
+                    nonBlocking.add(candidate);
+                }
+                blocked.remove(candidate);
+            }
+            Position pick;
+            if (!nonBlocking.isEmpty()) {
+                pick = nonBlocking.get(random.nextInt(nonBlocking.size()));
+                candidates.remove(pick);
+            } else {
+                pick = candidates.remove(random.nextInt(candidates.size()));
+            }
+            chosen.add(pick);
+            blocked.add(pick);
         }
         return chosen;
+    }
+
+    private static boolean isExitReachableWithout(MazeView maze, Set<Position> blocked) {
+        Position start = maze.entrance();
+        List<Position> exits = maze.exits();
+        if (exits.isEmpty()) {
+            return true;
+        }
+        Set<Position> visited = new HashSet<>();
+        Deque<Position> queue = new ArrayDeque<>();
+        visited.add(start);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            Position cur = queue.poll();
+            if (exits.contains(cur)) {
+                return true;
+            }
+            int[][] dirs = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+            for (int[] d : dirs) {
+                Position next = new Position(cur.x() + d[0], cur.y() + d[1]);
+                if (!visited.contains(next)
+                        && !blocked.contains(next)
+                        && (maze.isEnemyWalkable(next) || exits.contains(next))) {
+                    visited.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return false;
     }
 
     private static int manhattan(Position a, Position b) {

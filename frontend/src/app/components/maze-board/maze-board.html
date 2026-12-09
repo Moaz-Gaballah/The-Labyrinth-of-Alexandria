@@ -32,5 +32,22 @@
       </div>
     }
     <app-hud></app-hud>
+    @if (state(); as s) {
+      <div
+        class="enemy-minimap"
+        aria-label="Enemy radar minimap"
+        [style.grid-template-columns]="'repeat(' + s.maze.width + ', 1fr)'"
+      >
+        @for (row of s.maze.cells; track $index; let y = $index) {
+          @for (cell of row; track $index; let x = $index) {
+            <span
+              class="mm-cell"
+              [class.mm-wall]="cell === 'WALL'"
+              [class.mm-enemy]="isEnemy(x, y)"
+            ></span>
+          }
+        }
+      </div>
+    }
   </div>
 </div>
