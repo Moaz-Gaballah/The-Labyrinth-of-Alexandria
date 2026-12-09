@@ -10,7 +10,7 @@ const L: CellType = 'LOOPHOLE';
 
 export const MOCK_STATE: GameStateDto = {
   gameId: 'mock-1',
-  status: 'PLAYING',
+  status: 'IN_PROGRESS',
   level: 'EASY',
   turn: 0,
   lives: 3,

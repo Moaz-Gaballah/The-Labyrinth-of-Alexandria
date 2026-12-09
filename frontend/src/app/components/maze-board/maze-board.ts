@@ -24,7 +24,7 @@ export class MAZEBOARD {
     if (!this.state()) this.router.navigate(['/']);
     effect(() => {
       const s = this.state();
-      if (s && s.status !== 'PLAYING' && !this.timer) {
+      if (s && s.status !== 'IN_PROGRESS' && !this.timer) {
         this.timer = setTimeout(() => this.router.navigate(['/game-over']), 1200);
       }
     });
@@ -38,7 +38,7 @@ export class MAZEBOARD {
     const dir = map[e.key];
     if (!dir) return;
     e.preventDefault();
-    if (this.busy || this.state()?.status !== 'PLAYING') return;
+    if (this.busy || this.state()?.status !== 'IN_PROGRESS') return;
     this.busy = true;
     this.game.move(dir).pipe(finalize(() => (this.busy = false))).subscribe();
   }

@@ -1,6 +1,6 @@
 export type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 export type Level = 'EASY' | 'MEDIUM' | 'HARD';
-export type GameStatus = 'PLAYING' | 'WON' | 'LOST';
+export type GameStatus = 'IN_PROGRESS' | 'WON' | 'LOST';
 export type CellType = 'WALL' | 'FLOOR' | 'ENTRANCE' | 'EXIT' | 'WELL' | 'LOOPHOLE';
 
 export interface Position {
