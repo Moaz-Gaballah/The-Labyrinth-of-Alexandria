@@ -14,7 +14,11 @@ export class GAMEOVER {
   private router = inject(Router);
 
   constructor() {
-    if (!this.game.state()) this.router.navigate(['/']);
+    if (!this.game.state()) {
+      this.game.restoreGame().subscribe(ok => {
+        if (!ok) this.router.navigate(['/']);
+      });
+    }
   }
 
   get gameOver() {
@@ -34,5 +38,10 @@ export class GAMEOVER {
     return `${mm}:${ss}`;
   }
 
-  playAgain() { this.game.restart().subscribe(() => this.router.navigate(['/'])); }
+  playAgain() { this.game.restart().subscribe(() => this.router.navigate(['/game'])); }
+
+  mainMenu() {
+    this.game.clearGame();
+    this.router.navigate(['/']);
+  }
 }

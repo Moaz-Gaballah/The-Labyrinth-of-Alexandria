@@ -42,7 +42,7 @@ export interface HudDto {
   level: Level;
 }
 
-export interface MazeSummaryDto { id: string; name: string; width: number; height: number; }
+export interface MazeSummaryDto { id: string; name: string; width: number; height: number; cells?: CellType[][]; }
 export interface StartGameRequest { playerName: string; mazeId: string; level: Level; seed?: number; }
 export interface DomainEventDto { type: string; payload: Record<string, unknown>; }
 export interface MoveResponse { state: GameStateDto; events: DomainEventDto[]; }
