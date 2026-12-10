@@ -17,7 +17,7 @@ install: ## Install dependencies for both frontend and backend
 dev: ## Run both Angular and Spring Boot concurrently
 	@echo "Starting backend and frontend..."
 	@trap 'kill 0' INT; \
-	(cd $(FRONTEND_DIR) && npm start) & \
+	(cd $(FRONTEND_DIR) && ng serve -o) & \
 	(cd $(BACKEND_DIR) && $(BACK_CMD)) & \
 	wait
 

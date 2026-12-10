@@ -27,7 +27,7 @@ for all game logic.
 ### Install
 
 ```bash
-cd frontend
+cd client
 npm ci          # clean, lockfile-based install
 # or
 npm install
@@ -75,30 +75,30 @@ npm run test:ci # runs Vitest once (CI mode)
 
 The API base URL is configured via Angular environment files (no hardcoded URLs in services):
 
-- **Development (`ng serve`):** `src/environments/environment.development.ts` (`apiUrl: 'http://localhost:8080'`), swapped in automatically via `fileReplacements` in `angular.json`.
+- **Development (`ng serve`):** `src/environments/environment.development.ts` (`apiUrl: 'http://localhost:8080/api'`), swapped in automatically via `fileReplacements` in `angular.json`.
 - **Production (`ng build`):** `src/environments/environment.ts` (`apiUrl: ''`, relative same-origin URLs).
 
-The frontend expects these endpoints:
+The frontend expects these endpoints (prefixed by `environment.apiUrl`):
 
 | Method | Endpoint | Used by |
 | --- | --- | --- |
-| `GET` | `/mazes` | Load available mazes (including `cells[][]` for mini-maps) |
-| `POST` | `/games` | Start a new game (`{ playerName, mazeId, level, seed? }`) |
-| `GET` | `/games/{gameId}` | Restore an active game after a page refresh |
-| `POST` | `/games/{gameId}/moves` | Move the hero (`{ direction }`) |
-| `GET` | `/games/{gameId}/hud` | Refresh the HUD after each state change |
-| `POST` | `/games/{gameId}/restart` | Restart the same maze and level after game over |
-| `DELETE` | `/games/{gameId}` | Clean up abandoned or finished games on the server |
+| `GET` | `/api/mazes` | Load available mazes (including `cells[][]` for mini-maps) |
+| `POST` | `/api/games` | Start a new game (`{ playerName, mazeId, level, seed? }`) |
+| `GET` | `/api/games/{gameId}` | Restore an active game after a page refresh |
+| `POST` | `/api/games/{gameId}/moves` | Move the hero (`{ direction }`) |
+| `GET` | `/api/games/{gameId}/hud` | Refresh the HUD after each state change |
+| `POST` | `/api/games/{gameId}/restart` | Restart the same maze and level after game over |
+| `DELETE` | `/api/games/{gameId}` | Clean up abandoned or finished games on the server |
 
 > The backend must allow CORS from `http://localhost:4200` during development.
-> If `/mazes` fails to load, the maze selection modal displays the error and a **Retry** button.
+> If `/api/mazes` fails to load, the maze selection modal displays the error and a **Retry** button.
 
 ---
 
 ## Project structure
 
 ```text
-frontend/
+client/
 ├── public/                              # Static assets served at the site root
 │   ├── landing_page/                    # Title, level buttons, soundtrack, hover SFX, speaker icons
 │   ├── Maze/                            # Maze tiles (WALL, FLOOR, ENTRANCE, EXIT, WELL, LOOPHOLE,
@@ -108,7 +108,7 @@ frontend/
 ├── src/
 │   ├── environments/
 │   │   ├── environment.ts               # Production config (apiUrl: '')
-│   │   └── environment.development.ts   # Development config (apiUrl: 'http://localhost:8080')
+│   │   └── environment.development.ts   # Development config (apiUrl: 'http://localhost:8080/api')
 │   ├── index.html                       # HTML shell + Google Fonts
 │   ├── main.ts                          # Bootstraps App with appConfig
 │   ├── styles.css                       # Global styles (imports Tailwind)
@@ -246,7 +246,7 @@ Root-level injectable service and **single source of truth** for game state and 
 | --- | --- |
 | `Direction` | `'UP' \| 'DOWN' \| 'LEFT' \| 'RIGHT'` |
 | `Level` | `'EASY' \| 'MEDIUM' \| 'HARD'` |
-| `GameStatus` | `'PLAYING' \| 'WON' \| 'LOST'` |
+| `GameStatus` | `'IN_PROGRESS' \| 'WON' \| 'LOST'` |
 | `CellType` | `'WALL' \| 'FLOOR' \| 'ENTRANCE' \| 'EXIT' \| 'WELL' \| 'LOOPHOLE'` |
 | `Position` | `{ x, y }` grid coordinates |
 | `GameStateDto` | Full game snapshot: id, status, level, turn, lives, hero/enemies/gems positions, maze grid, max lives, optional score. |
