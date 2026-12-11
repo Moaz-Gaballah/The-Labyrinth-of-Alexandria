@@ -82,7 +82,12 @@ describe('LEVELSELECT', () => {
 
   it('opens the maze modal after a level is chosen', () => {
     create();
-    loadMazes();
+    http.expectOne(`${API}/mazes`).flush([
+      makeMazeSummary('easy-1', 'Easy 1', 15, 13),
+      makeMazeSummary('hard-1', 'Hard 1', 27, 27),
+      makeMazeSummary('hard-2', 'Hard 2', 39, 39),
+    ]);
+    fixture.detectChanges();
 
     component.chooseLevel('HARD');
     fixture.detectChanges();
@@ -90,9 +95,9 @@ describe('LEVELSELECT', () => {
     expect(component.selectedLevel()).toBe('HARD');
     expect(component.showMazeModal()).toBe(true);
     expect(fixture.nativeElement.querySelector('.modal')).not.toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('.maze-card').length).toBe(3);
+    expect(fixture.nativeElement.querySelectorAll('.maze-card').length).toBe(2);
     expect(fixture.nativeElement.querySelectorAll('.mini-cell').length).toBe(
-      15 * 13 + 27 * 27 + 39 * 39,
+      27 * 27 + 39 * 39,
     );
   });
 
@@ -105,11 +110,15 @@ describe('LEVELSELECT', () => {
       'Loading mazes...',
     );
 
-    http.expectOne(`${API}/mazes`).flush(MAZES);
+    http.expectOne(`${API}/mazes`).flush([
+      makeMazeSummary('easy-1', 'Easy 1', 15, 13),
+      makeMazeSummary('easy-2', 'Easy 2', 15, 13),
+      makeMazeSummary('hard-1', 'Hard 1', 39, 39),
+    ]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.empty')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('.maze-card').length).toBe(3);
+    expect(fixture.nativeElement.querySelectorAll('.maze-card').length).toBe(2);
   });
 
   it('starts the selected maze at the selected level', () => {

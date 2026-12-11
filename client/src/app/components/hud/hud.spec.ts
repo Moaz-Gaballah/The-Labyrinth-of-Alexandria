@@ -99,7 +99,7 @@ describe('HUD', () => {
     create();
     setGame({ maxLives: 5 }, { lives: 2, bearingDegrees: 45, level: 'HARD' });
 
-    expect(component.view()).toMatchObject({ lives: 2, maxLives: 5, status: 'PLAYING' });
+    expect(component.view()).toMatchObject({ lives: 2, maxLives: 5, status: 'IN_PROGRESS' });
     expect(component.heartLives).toEqual([true, true, false, false, false]);
     expect(component.bearingText).toBe('045°');
     expect(component.levelText).toBe('Hard');
@@ -127,7 +127,7 @@ describe('HUD', () => {
 
   it('does not show a banner while playing', () => {
     create();
-    setGame({ status: 'PLAYING' });
+    setGame({ status: 'IN_PROGRESS' });
     expect(fixture.nativeElement.querySelector('.banner')).toBeNull();
   });
 

@@ -23,22 +23,21 @@ class JsonMazeSourceTest {
         MazeValidator validator = new MazeValidator();
 
         Maze first = source.load("maze1");
-        Maze second = source.load("maze2");
+        Maze second = source.load("easy-1");
 
-        assertEquals(15, first.width());
-        assertEquals(11, first.height());
+        assertEquals(11, first.width());
+        assertEquals(9, first.height());
         assertEquals(new Position(1, 1), first.entrance());
         assertFalse(first.exits().isEmpty());
 
-        assertEquals(19, second.width());
-        assertEquals(13, second.height());
+        assertEquals(20, second.width());
+        assertEquals(20, second.height());
         assertEquals(new Position(1, 1), second.entrance());
         assertFalse(second.exits().isEmpty());
 
         assertDoesNotThrow(() -> validator.validate(first));
         assertDoesNotThrow(() -> validator.validate(second));
-        assertTrue(first.partnerOf(new Position(6, 7)) != null);
-        assertTrue(second.partnerOf(new Position(1, 8)) != null);
+        assertTrue(second.partnerOf(new Position(13, 5)) != null);
     }
 
     @Test

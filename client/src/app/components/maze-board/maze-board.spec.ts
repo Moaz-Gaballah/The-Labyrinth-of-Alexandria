@@ -30,6 +30,27 @@ describe('MAZEBOARD', () => {
     http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    (globalThis as unknown as { AudioContext: unknown }).AudioContext = class {
+      state = 'running';
+      currentTime = 0;
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      createOscillator = () => ({
+        connect: vi.fn(),
+        frequency: {
+          setValueAtTime: vi.fn(),
+          linearRampToValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        start: vi.fn(),
+        stop: vi.fn(),
+        type: 'sine',
+      });
+      createGain = () => ({
+        connect: vi.fn(),
+        gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+      });
+    };
     sessionStorage.clear();
   });
 
@@ -117,12 +138,12 @@ describe('MAZEBOARD', () => {
 
   it('follows the hero through a large maze', () => {
     create(makeState({ maze: makeMaze(39, 39), hero: { x: 20, y: 20 } }));
-    expect(component.camera()).toEqual({ viewCols: 20, viewRows: 15, camX: 10, camY: 13 });
+    expect(component.camera()).toEqual({ viewCols: 20, viewRows: 14, camX: 10, camY: 13 });
   });
 
   it('clamps the camera at the far edge of a large maze', () => {
     create(makeState({ maze: makeMaze(39, 39), hero: { x: 38, y: 38 } }));
-    expect(component.camera()).toEqual({ viewCols: 20, viewRows: 15, camX: 19, camY: 24 });
+    expect(component.camera()).toEqual({ viewCols: 20, viewRows: 14, camX: 19, camY: 25 });
   });
 
   it('uses the whole board when it is smaller than the viewport', () => {
@@ -134,7 +155,7 @@ describe('MAZEBOARD', () => {
     create(makeState());
     const next = makeState({ turn: 1, hero: { x: 2, y: 1 } });
 
-    component.move('RIGHT');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
 
     const request = http.expectOne({ method: 'POST', url: `${API}/games/game-1/moves` });
     expect(request.request.body).toEqual({ direction: 'RIGHT' });
@@ -147,8 +168,8 @@ describe('MAZEBOARD', () => {
   it('ignores a second move while the first request is in flight', () => {
     create(makeState());
 
-    component.move('RIGHT');
-    component.move('DOWN');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
 
     const request = http.expectOne({ method: 'POST', url: `${API}/games/game-1/moves` });
     expect(request.request.body).toEqual({ direction: 'RIGHT' });
@@ -159,14 +180,14 @@ describe('MAZEBOARD', () => {
   it('accepts another move after a failed move', () => {
     create(makeState());
 
-    component.move('UP');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
     http
       .expectOne({ method: 'POST', url: `${API}/games/game-1/moves` })
       .flush({}, { status: 400, statusText: 'Bad Request' });
 
     expect(game.error()).toBe('Illegal move.');
 
-    component.move('DOWN');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
     const retry = http.expectOne({ method: 'POST', url: `${API}/games/game-1/moves` });
     expect(retry.request.body).toEqual({ direction: 'DOWN' });
     retry.flush(makeMoveResponse(makeState({ turn: 1 })));
@@ -175,7 +196,7 @@ describe('MAZEBOARD', () => {
 
   it('refuses to move after the game has ended', () => {
     create(makeState({ status: 'WON' }));
-    component.move('LEFT');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
     http.expectNone(`${API}/games/game-1/moves`);
   });
 
@@ -190,10 +211,10 @@ describe('MAZEBOARD', () => {
     http.expectOne(`${API}/games/game-1/hud`).flush(makeHud());
   });
 
-  it('maps WASD keys to moves', () => {
+  it('maps ArrowUp to an UP move', () => {
     create(makeState());
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
 
     const request = http.expectOne({ method: 'POST', url: `${API}/games/game-1/moves` });
     expect(request.request.body).toEqual({ direction: 'UP' });

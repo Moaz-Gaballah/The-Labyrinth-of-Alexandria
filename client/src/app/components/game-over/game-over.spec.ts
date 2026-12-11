@@ -138,11 +138,11 @@ describe('GAMEOVER', () => {
 
     const post = http.expectOne({ method: 'POST', url: `${API}/games/game-1/restart` });
     expect(post.request.body).toEqual({});
-    post.flush(makeState({ status: 'PLAYING' }));
+    post.flush(makeState({ status: 'IN_PROGRESS' }));
     http.expectOne(`${API}/games/game-1/hud`).flush(makeHud());
 
     expect(router.navigate).toHaveBeenCalledWith(['/game']);
-    expect(game.state()?.status).toBe('PLAYING');
+    expect(game.state()?.status).toBe('IN_PROGRESS');
   });
 
   it('does not navigate when the restart request fails', () => {
