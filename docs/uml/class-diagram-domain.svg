@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="700" viewBox="0 0 1040 700" style="background:#ffffff;font-family:'Liberation Sans',Arial,sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="impl" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+  </marker>
+</defs>
+<text x="520" y="26" text-anchor="middle" font-size="15" font-weight="bold">Domain &amp; Facade Class Diagram — Key Patterns</text>
+<rect x="380" y="48" width="280" height="128" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="520.0" y="64" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Facade&gt;&gt;</text>
+<text x="520.0" y="78" text-anchor="middle" font-size="11.5" font-weight="bold">GameFacadeImpl</text>
+<line x1="380" y1="84" x2="660" y2="84" stroke="#000" stroke-width="1"/>
+<line x1="380" y1="93" x2="660" y2="93" stroke="#000" stroke-width="1"/>
+<text x="387" y="106" font-size="9.5">+startGame(name, mazeId, lvl, seed): String</text>
+<text x="387" y="120" font-size="9.5">+move(gameId, dir): GameState</text>
+<text x="387" y="134" font-size="9.5">+getHud(gameId): HudState</text>
+<text x="387" y="148" font-size="9.5">+restart(gameId): GameState</text>
+<rect x="40" y="60" width="240" height="114" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="160.0" y="76" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Singleton&gt;&gt;</text>
+<text x="160.0" y="90" text-anchor="middle" font-size="11.5" font-weight="bold">GameRegistry</text>
+<line x1="40" y1="96" x2="280" y2="96" stroke="#000" stroke-width="1"/>
+<text x="47" y="109" font-size="9.5">-instance: GameRegistry</text>
+<line x1="40" y1="115" x2="280" y2="115" stroke="#000" stroke-width="1"/>
+<text x="47" y="128" font-size="9.5">+getInstance(): GameRegistry</text>
+<text x="47" y="142" font-size="9.5">+save(id, state): GameState</text>
+<text x="47" y="156" font-size="9.5">+findById(id): Optional&lt;GameState&gt;</text>
+<rect x="390" y="220" width="260" height="86" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="520.0" y="236" text-anchor="middle" font-size="11.5" font-weight="bold">GameEngine</text>
+<line x1="390" y1="242" x2="650" y2="242" stroke="#000" stroke-width="1"/>
+<text x="397" y="255" font-size="9.5">-strategy: EnemyMovementStrategy</text>
+<text x="397" y="269" font-size="9.5">-bus: EventBus</text>
+<line x1="390" y1="275" x2="650" y2="275" stroke="#000" stroke-width="1"/>
+<text x="397" y="288" font-size="9.5">+move(state, direction): void</text>
+<rect x="40" y="240" width="250" height="100" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="165.0" y="256" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;interface / Strategy&gt;&gt;</text>
+<text x="165.0" y="270" text-anchor="middle" font-size="11.5" font-weight="bold">EnemyMovementStrategy</text>
+<line x1="40" y1="276" x2="290" y2="276" stroke="#000" stroke-width="1"/>
+<line x1="40" y1="285" x2="290" y2="285" stroke="#000" stroke-width="1"/>
+<text x="47" y="298" font-size="9.5">+levelId(): String</text>
+<text x="47" y="312" font-size="9.5">+nextMove(ctx): Position</text>
+<rect x="20" y="385" width="130" height="72" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="85.0" y="401" text-anchor="middle" font-size="11.5" font-weight="bold">RandomWalkStrategy</text>
+<line x1="20" y1="407" x2="150" y2="407" stroke="#000" stroke-width="1"/>
+<line x1="20" y1="416" x2="150" y2="416" stroke="#000" stroke-width="1"/>
+<text x="27" y="429" font-size="9.5">+levelId(): EASY</text>
+<rect x="160" y="385" width="135" height="72" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="227.5" y="401" text-anchor="middle" font-size="11.5" font-weight="bold">GreedyChaseStrategy</text>
+<line x1="160" y1="407" x2="295" y2="407" stroke="#000" stroke-width="1"/>
+<line x1="160" y1="416" x2="295" y2="416" stroke="#000" stroke-width="1"/>
+<text x="167" y="429" font-size="9.5">+levelId(): MEDIUM</text>
+<rect x="305" y="385" width="165" height="72" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="387.5" y="401" text-anchor="middle" font-size="11.5" font-weight="bold">ShortestPathChaseStrategy</text>
+<line x1="305" y1="407" x2="470" y2="407" stroke="#000" stroke-width="1"/>
+<line x1="305" y1="416" x2="470" y2="416" stroke="#000" stroke-width="1"/>
+<text x="312" y="429" font-size="9.5">+levelId(): HARD</text>
+<rect x="730" y="220" width="260" height="100" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="860.0" y="236" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Subject&gt;&gt;</text>
+<text x="860.0" y="250" text-anchor="middle" font-size="11.5" font-weight="bold">EventBus</text>
+<line x1="730" y1="256" x2="990" y2="256" stroke="#000" stroke-width="1"/>
+<text x="737" y="269" font-size="9.5">-listeners: List&lt;GameEventListener&gt;</text>
+<line x1="730" y1="275" x2="990" y2="275" stroke="#000" stroke-width="1"/>
+<text x="737" y="288" font-size="9.5">+subscribe(listener): void</text>
+<text x="737" y="302" font-size="9.5">+publish(event): void</text>
+<rect x="740" y="360" width="240" height="86" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="860.0" y="376" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;interface / Observer&gt;&gt;</text>
+<text x="860.0" y="390" text-anchor="middle" font-size="11.5" font-weight="bold">GameEventListener</text>
+<line x1="740" y1="396" x2="980" y2="396" stroke="#000" stroke-width="1"/>
+<line x1="740" y1="405" x2="980" y2="405" stroke="#000" stroke-width="1"/>
+<text x="747" y="418" font-size="9.5">+onEvent(event: GameEvent): void</text>
+<rect x="690" y="475" width="155" height="72" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="767.5" y="491" text-anchor="middle" font-size="11.5" font-weight="bold">HudProjector</text>
+<line x1="690" y1="497" x2="845" y2="497" stroke="#000" stroke-width="1"/>
+<text x="697" y="510" font-size="9.5">-state: HudState</text>
+<line x1="690" y1="516" x2="845" y2="516" stroke="#000" stroke-width="1"/>
+<text x="697" y="529" font-size="9.5">+onEvent(e): void</text>
+<rect x="860" y="475" width="145" height="72" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="932.5" y="491" text-anchor="middle" font-size="11.5" font-weight="bold">EventLog</text>
+<line x1="860" y1="497" x2="1005" y2="497" stroke="#000" stroke-width="1"/>
+<text x="867" y="510" font-size="9.5">-events: List</text>
+<line x1="860" y1="516" x2="1005" y2="516" stroke="#000" stroke-width="1"/>
+<text x="867" y="529" font-size="9.5">+drain(): List</text>
+<rect x="40" y="520" width="220" height="114" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="150.0" y="536" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Builder&gt;&gt;</text>
+<text x="150.0" y="550" text-anchor="middle" font-size="11.5" font-weight="bold">MazeBuilder</text>
+<line x1="40" y1="556" x2="260" y2="556" stroke="#000" stroke-width="1"/>
+<text x="47" y="569" font-size="9.5">-cells: Map</text>
+<text x="47" y="583" font-size="9.5">-loopholes: Map</text>
+<line x1="40" y1="589" x2="260" y2="589" stroke="#000" stroke-width="1"/>
+<text x="47" y="602" font-size="9.5">+size(w, h): MazeBuilder</text>
+<text x="47" y="616" font-size="9.5">+build(): Maze</text>
+<rect x="290" y="520" width="175" height="86" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="377.5" y="536" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Factory Method&gt;&gt;</text>
+<text x="377.5" y="550" text-anchor="middle" font-size="11.5" font-weight="bold">GuardianFactory</text>
+<line x1="290" y1="556" x2="465" y2="556" stroke="#000" stroke-width="1"/>
+<line x1="290" y1="565" x2="465" y2="565" stroke="#000" stroke-width="1"/>
+<text x="297" y="578" font-size="9.5">+create(pos): MovableEnemy</text>
+<rect x="490" y="520" width="185" height="86" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="582.5" y="536" text-anchor="middle" font-size="9.5" font-style="italic">&lt;&lt;Adapter&gt;&gt;</text>
+<text x="582.5" y="550" text-anchor="middle" font-size="11.5" font-weight="bold">TextMazeAdapter</text>
+<line x1="490" y1="556" x2="675" y2="556" stroke="#000" stroke-width="1"/>
+<text x="497" y="569" font-size="9.5">-reader: LegacyTextReader</text>
+<line x1="490" y1="575" x2="675" y2="575" stroke="#000" stroke-width="1"/>
+<text x="497" y="588" font-size="9.5">+load(mazeId): Maze</text>
+<line x1="380" y1="100" x2="280" y2="100" stroke="#000" stroke-width="1.2" marker-end="url(#open-arrow)"/>
+<line x1="520" y1="162" x2="520" y2="220" stroke="#000" stroke-width="1.2" marker-end="url(#open-arrow)"/>
+<line x1="390" y1="275" x2="290" y2="275" stroke="#000" stroke-width="1.2" marker-end="url(#open-arrow)"/>
+<line x1="650" y1="275" x2="730" y2="275" stroke="#000" stroke-width="1.2" marker-end="url(#open-arrow)"/>
+<line x1="860" y1="306" x2="860" y2="360" stroke="#000" stroke-width="1.2" marker-end="url(#open-arrow)"/>
+<line x1="85" y1="385" x2="165" y2="314" stroke="#000" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#impl)"/>
+<line x1="227" y1="385" x2="165" y2="314" stroke="#000" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#impl)"/>
+<line x1="387" y1="385" x2="165" y2="314" stroke="#000" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#impl)"/>
+<line x1="767" y1="475" x2="860" y2="434" stroke="#000" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#impl)"/>
+<line x1="932" y1="475" x2="860" y2="434" stroke="#000" stroke-width="1.1" stroke-dasharray="5,4" marker-end="url(#impl)"/>
+</svg>

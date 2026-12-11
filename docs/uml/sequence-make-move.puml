@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor Player
+participant "MAZEBOARD /\nGameService" as Client
+participant "GameController" as Ctrl
+participant "GameFacadeImpl" as Facade
+participant "GameEngine" as Engine
+participant "EnemyMovement\nStrategy" as Strategy
+participant "EventBus" as Bus
+participant "HudProjector &\nEventLog" as Observers
+participant "HudAdapterImpl" as Adapter
+participant "HUD Component" as HudUI
+
+Player -> Client : Press Arrow / WASD
+Client -> Ctrl : POST /api/games/{id}/moves {direction}
+Ctrl -> Observers : eventLog.drain() (clear prior)
+Ctrl -> Facade : move(gameId, direction)
+Facade -> Engine : move(state, direction)
+
+Engine -> Bus : publish(HeroMoved)
+Bus -> Observers : onEvent(HeroMoved)
+
+alt Hero steps on GEM
+  Engine -> Engine : hero.gainLife() (cap 5)
+  Engine -> Bus : publish(GemCollected)
+  Bus -> Observers : onEvent(GemCollected)
+else Hero steps on WELL
+  Engine -> Engine : hero.loseLife(), respawn at entrance
+  Engine -> Bus : publish(LifeLost)
+  Bus -> Observers : onEvent(LifeLost)
+end
+
+loop Each MovableEnemy
+  Engine -> Strategy : nextMove(MovementContext)
+  Strategy --> Engine : Position
+end
+
+opt Enemy collides with Hero
+  Engine -> Engine : hero.loseLife(), respawn
+  Engine -> Bus : publish(LifeLost)
+  Bus -> Observers : onEvent(LifeLost)
+end
+
+Engine -> Engine : gemSpawner.maybeSpawn(state, rng)
+Facade -> Facade : gameRepository.save(gameId, state)
+Facade --> Ctrl : updated GameState
+
+Ctrl -> Adapter : toGameStateDto(gameId, level, state)
+Ctrl -> Observers : eventLog.drain()
+Ctrl --> Client : 200 OK MoveResponse {state, events}
+
+Client -> HudUI : emit events$ (flash life/gem/teleport)
+Client -> Ctrl : GET /api/games/{id}/hud
+Ctrl -> Facade : getHud(gameId)
+Facade -> Observers : HudProjector.state() (Compass bearing)
+Ctrl -> Adapter : toHudDto(hud, state)
+Ctrl --> Client : 200 OK HudDto
+Client -> HudUI : update signals (lives, pos, turn, bearing)
+@enduml

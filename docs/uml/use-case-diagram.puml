@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+
+actor "Player" as player
+
+rectangle "The Labyrinth of Alexandria" {
+  usecase "Select Difficulty & Maze" as UC1
+  usecase "Start Game" as UC2
+  usecase "Play One Turn" as UC3
+  usecase "Move Hero" as UC4
+  usecase "Validate Move & Apply Cell Effects" as UC5
+  usecase "Move Guardians (Strategy)" as UC6
+  usecase "Update HUD & Compass" as UC7
+  usecase "Collect Gem (+1 Life)" as UC8
+  usecase "Teleport via Loophole" as UC9
+  usecase "Lose Life & Respawn" as UC10
+  usecase "Win / Lose Game" as UC11
+  usecase "Restart Game" as UC12
+  usecase "Delete / Abandon Game" as UC13
+}
+
+player --> UC1
+player --> UC2
+player --> UC3
+player --> UC12
+player --> UC13
+
+UC2 ..> UC1 : <<include>>
+UC3 ..> UC4 : <<include>>
+UC3 ..> UC5 : <<include>>
+UC3 ..> UC6 : <<include>>
+UC3 ..> UC7 : <<include>>
+
+UC8 ..> UC5 : <<extend>>
+UC9 ..> UC5 : <<extend>>
+UC10 ..> UC5 : <<extend>>
+UC10 ..> UC6 : <<extend>>
+UC11 ..> UC5 : <<extend>>
+UC11 ..> UC10 : <<extend>>
+@enduml

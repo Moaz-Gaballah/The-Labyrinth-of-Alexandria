@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1425" height="760" viewBox="0 0 1425 760" style="background:#ffffff;font-family:'Liberation Sans',Arial,sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="impl" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+  </marker>
+</defs>
+<text x="712.5" y="26" text-anchor="middle" font-size="15" font-weight="bold">Sequence Diagram — Start a Game</text>
+<rect x="67.61111111111111" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="123.61111111111111" y="67" text-anchor="middle" font-size="11" font-weight="bold">Player</text>
+<line x1="123.61111111111111" y1="82" x2="123.61111111111111" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="214.83333333333337" y="44" width="112" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="270.83333333333337" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">LEVELSELECT /</text>
+<text x="270.83333333333337" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">GameService</text>
+<line x1="270.83333333333337" y1="90" x2="270.83333333333337" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="361.05555555555554" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="418.05555555555554" y="67" text-anchor="middle" font-size="11" font-weight="bold">GameController</text>
+<line x1="418.05555555555554" y1="82" x2="418.05555555555554" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="508.2777777777778" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="565.2777777777778" y="67" text-anchor="middle" font-size="11" font-weight="bold">GameFacadeImpl</text>
+<line x1="565.2777777777778" y1="82" x2="565.2777777777778" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="656.5" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="712.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">LevelRegistry</text>
+<line x1="712.5" y1="82" x2="712.5" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="803.7222222222223" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="859.7222222222223" y="67" text-anchor="middle" font-size="11" font-weight="bold">MazeSource</text>
+<line x1="859.7222222222223" y1="82" x2="859.7222222222223" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="946.4444444444445" y="44" width="121" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1006.9444444444445" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">EnemyPlacer &amp;</text>
+<text x="1006.9444444444445" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">GuardianFactory</text>
+<line x1="1006.9444444444445" y1="90" x2="1006.9444444444445" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="1098.1666666666667" y="44" width="112" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1154.1666666666667" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">GameRegistry</text>
+<text x="1154.1666666666667" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">(Singleton)</text>
+<line x1="1154.1666666666667" y1="90" x2="1154.1666666666667" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="1244.388888888889" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1301.388888888889" y="67" text-anchor="middle" font-size="11" font-weight="bold">HudAdapterImpl</text>
+<line x1="1301.388888888889" y1="82" x2="1301.388888888889" y2="735" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<line x1="123.61111111111111" y1="115" x2="270.83333333333337" y2="115" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="197.22222222222223" y="110" text-anchor="middle" font-size="10.5">Choose level &amp; maze</text>
+<line x1="270.83333333333337" y1="151" x2="418.05555555555554" y2="151" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="344.44444444444446" y="146" text-anchor="middle" font-size="10.5">POST /api/games {playerName, mazeId, level, seed?}</text>
+<line x1="418.05555555555554" y1="187" x2="565.2777777777778" y2="187" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="491.6666666666667" y="182" text-anchor="middle" font-size="10.5">startGame(playerName, mazeId, level, seed)</text>
+<line x1="565.2777777777778" y1="223" x2="712.5" y2="223" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="638.8888888888889" y="218" text-anchor="middle" font-size="10.5">get(level)</text>
+<line x1="712.5" y1="259" x2="565.2777777777778" y2="259" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="638.8888888888889" y="254" text-anchor="middle" font-size="10.5">EnemyMovementStrategy</text>
+<line x1="565.2777777777778" y1="295" x2="859.7222222222223" y2="295" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="712.5" y="290" text-anchor="middle" font-size="10.5">load(mazeId)</text>
+<line x1="859.7222222222223" y1="331" x2="565.2777777777778" y2="331" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="712.5" y="326" text-anchor="middle" font-size="10.5">Maze (validated)</text>
+<line x1="565.2777777777778" y1="367" x2="1006.9444444444445" y2="367" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="786.1111111111111" y="362" text-anchor="middle" font-size="10.5">choosePositions() &amp; create(pos)</text>
+<line x1="1006.9444444444445" y1="403" x2="565.2777777777778" y2="403" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="786.1111111111111" y="398" text-anchor="middle" font-size="10.5">List&lt;MovableEnemy&gt;</text>
+<line x1="565.2777777777778" y1="439" x2="1154.1666666666667" y2="439" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="859.7222222222223" y="434" text-anchor="middle" font-size="10.5">saveConfig(id, cfg) &amp; save(id, state)</text>
+<line x1="565.2777777777778" y1="475" x2="418.05555555555554" y2="475" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="491.6666666666667" y="470" text-anchor="middle" font-size="10.5">gameId</text>
+<line x1="418.05555555555554" y1="511" x2="565.2777777777778" y2="511" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="491.6666666666667" y="506" text-anchor="middle" font-size="10.5">getGame(gameId)</text>
+<line x1="565.2777777777778" y1="547" x2="418.05555555555554" y2="547" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="491.6666666666667" y="542" text-anchor="middle" font-size="10.5">GameState</text>
+<line x1="418.05555555555554" y1="583" x2="1301.388888888889" y2="583" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="859.7222222222222" y="578" text-anchor="middle" font-size="10.5">toGameStateDto(id, level, state)</text>
+<line x1="1301.388888888889" y1="619" x2="418.05555555555554" y2="619" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="859.7222222222222" y="614" text-anchor="middle" font-size="10.5">GameStateDto</text>
+<line x1="418.05555555555554" y1="655" x2="270.83333333333337" y2="655" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="344.44444444444446" y="650" text-anchor="middle" font-size="10.5">201 Created (GameStateDto)</text>
+<line x1="270.83333333333337" y1="691" x2="123.61111111111111" y2="691" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="197.22222222222223" y="686" text-anchor="middle" font-size="10.5">Navigate to /game</text>
+</svg>

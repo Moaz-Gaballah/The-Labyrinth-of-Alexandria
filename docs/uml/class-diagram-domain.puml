@@ -1,0 +1,109 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "facade" {
+  interface GameFacade {
+    +startGame(playerName, mazeId, levelId, seed): String
+    +move(gameId, direction): GameState
+    +getGame(gameId): GameState
+    +getHud(gameId): HudState
+    +restart(gameId): GameState
+    +deleteGame(gameId): void
+    +listMazes(): List<MazeInfo>
+  }
+  class GameFacadeImpl
+  GameFacade <|.. GameFacadeImpl
+}
+
+package "domain.engine" {
+  class GameEngine {
+    +move(state, direction): void
+  }
+  class GemSpawner {
+    +maybeSpawn(state, random): void
+  }
+  GameEngine --> GemSpawner
+}
+
+package "domain.strategy" {
+  interface EnemyMovementStrategy {
+    +levelId(): String
+    +nextMove(ctx): Position
+  }
+  class RandomWalkStrategy
+  class GreedyChaseStrategy
+  class ShortestPathChaseStrategy
+  class LevelRegistry {
+    +get(levelId): EnemyMovementStrategy
+    +ids(): List<String>
+  }
+  EnemyMovementStrategy <|.. RandomWalkStrategy
+  EnemyMovementStrategy <|.. GreedyChaseStrategy
+  EnemyMovementStrategy <|.. ShortestPathChaseStrategy
+  LevelRegistry o-- EnemyMovementStrategy
+}
+
+package "domain.events" {
+  class EventBus {
+    +subscribe(listener): void
+    +publish(event): void
+  }
+  interface GameEventListener {
+    +onEvent(event): void
+  }
+  class HudProjector
+  class EventLog
+  EventBus o-- GameEventListener
+  GameEventListener <|.. HudProjector
+  GameEventListener <|.. EventLog
+}
+
+package "domain.creation" {
+  class MazeBuilder {
+    +size(w, h): MazeBuilder
+    +cell(pos, cell): MazeBuilder
+    +loopholePair(a, b): MazeBuilder
+    +build(): Maze
+  }
+  interface EnemyFactory {
+    +create(pos): MovableEnemy
+  }
+  class GuardianFactory
+  EnemyFactory <|.. GuardianFactory
+}
+
+package "domain.adapter" {
+  interface MazeSource {
+    +load(mazeId): Maze
+  }
+  class JsonMazeSource
+  class TextMazeAdapter
+  interface HudAdapter {
+    +toGameStateDto(id, level, state): GameStateDto
+    +toHudDto(hud, state): HudDto
+  }
+  class HudAdapterImpl
+  MazeSource <|.. JsonMazeSource
+  MazeSource <|.. TextMazeAdapter
+  HudAdapter <|.. HudAdapterImpl
+}
+
+package "domain.repository" {
+  interface GameRepository
+  class GameRegistry {
+    -instance: GameRegistry
+    +getInstance(): GameRegistry
+  }
+  GameRepository <|.. GameRegistry
+}
+
+GameFacadeImpl --> GameEngine
+GameFacadeImpl --> GameRepository
+GameFacadeImpl --> LevelRegistry
+GameFacadeImpl --> MazeSource
+GameFacadeImpl --> EnemyFactory
+GameEngine --> EnemyMovementStrategy
+GameEngine --> EventBus
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+[*] --> IN_PROGRESS : startGame() / lives = 3, turn = 0
+
+state IN_PROGRESS {
+  [*] --> ReadyForTurn
+  ReadyForTurn --> HeroMoved : move(direction) [valid]
+  HeroMoved --> WonCheck : cell == EXIT
+  HeroMoved --> LifeLostCheck : cell == WELL or enemy contact
+  HeroMoved --> ReadyForTurn : cell == FLOOR / LOOPHOLE / GEM
+  LifeLostCheck --> ReadyForTurn : lives > 0 [respawn at ENTRANCE]
+}
+
+IN_PROGRESS --> WON : hero steps on EXIT\n[emit GameEnded(won=true)]
+IN_PROGRESS --> LOST : lives == 0\n[emit GameEnded(won=false)]
+
+WON --> IN_PROGRESS : restart()
+LOST --> IN_PROGRESS : restart()
+
+WON --> [*] : deleteGame()
+LOST --> [*] : deleteGame()
+IN_PROGRESS --> [*] : deleteGame()
+@enduml

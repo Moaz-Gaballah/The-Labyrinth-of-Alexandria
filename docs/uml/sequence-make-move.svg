@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1570" height="1040" viewBox="0 0 1570 1040" style="background:#ffffff;font-family:'Liberation Sans',Arial,sans-serif;">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+  <marker id="open-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="impl" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+    <path d="M 1 1 L 11 6 L 1 11 z" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+  </marker>
+  <marker id="diamond" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="10" markerHeight="8" orient="auto">
+    <path d="M 1 5 L 7 1 L 13 5 L 7 9 z" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+  </marker>
+</defs>
+<text x="785.0" y="26" text-anchor="middle" font-size="15" font-weight="bold">Sequence Diagram — Make a Move, Domain Events &amp; HUD Update</text>
+<rect x="67.5" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="123.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">Player</text>
+<line x1="123.5" y1="82" x2="123.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="214.5" y="44" width="112" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="270.5" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">MAZEBOARD /</text>
+<text x="270.5" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">GameService</text>
+<line x1="270.5" y1="90" x2="270.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="360.5" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="417.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">GameController</text>
+<line x1="417.5" y1="82" x2="417.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="507.5" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="564.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">GameFacadeImpl</text>
+<line x1="564.5" y1="82" x2="564.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="655.5" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="711.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">GameEngine</text>
+<line x1="711.5" y1="82" x2="711.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="802.5" y="44" width="112" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="858.5" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">EnemyMovement</text>
+<text x="858.5" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">Strategy</text>
+<line x1="858.5" y1="90" x2="858.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="949.5" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1005.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">EventBus</text>
+<line x1="1005.5" y1="82" x2="1005.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="1095.5" y="44" width="114" height="46" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1152.5" y="62" text-anchor="middle" font-size="10.5" font-weight="bold">HudProjector &amp;</text>
+<text x="1152.5" y="77" text-anchor="middle" font-size="10.5" font-weight="bold">EventLog</text>
+<line x1="1152.5" y1="90" x2="1152.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="1242.5" y="44" width="114" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1299.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">HudAdapterImpl</text>
+<line x1="1299.5" y1="82" x2="1299.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<rect x="1390.5" y="44" width="112" height="38" fill="#fff" stroke="#000" stroke-width="1.4"/>
+<text x="1446.5" y="67" text-anchor="middle" font-size="11" font-weight="bold">HUD Component</text>
+<line x1="1446.5" y1="82" x2="1446.5" y2="1015" stroke="#000" stroke-width="1.1" stroke-dasharray="5,5"/>
+<line x1="123.5" y1="115" x2="270.5" y2="115" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="197.0" y="110" text-anchor="middle" font-size="10.5">Press Arrow / WASD</text>
+<line x1="270.5" y1="151" x2="417.5" y2="151" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="344.0" y="146" text-anchor="middle" font-size="10.5">POST /api/games/{id}/moves {direction}</text>
+<line x1="417.5" y1="187" x2="1152.5" y2="187" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="785.0" y="182" text-anchor="middle" font-size="10.5">eventLog.drain() (clear prior)</text>
+<line x1="417.5" y1="223" x2="564.5" y2="223" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="491.0" y="218" text-anchor="middle" font-size="10.5">move(gameId, direction)</text>
+<line x1="564.5" y1="259" x2="711.5" y2="259" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="638.0" y="254" text-anchor="middle" font-size="10.5">move(state, direction)</text>
+<line x1="711.5" y1="295" x2="1005.5" y2="295" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="858.5" y="290" text-anchor="middle" font-size="10.5">publish(HeroMoved)</text>
+<line x1="1005.5" y1="331" x2="1152.5" y2="331" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="1079.0" y="326" text-anchor="middle" font-size="10.5">onEvent(HeroMoved)</text>
+<rect x="40" y="353" width="1490" height="22" fill="#f8f8f8" stroke="#000" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="785.0" y="368" text-anchor="middle" font-size="10" font-style="italic">Cell Effect: GEM -&gt; publish(GemCollected) [cap 5 lives] | WELL -&gt; publish(LifeLost) [respawn at ENTRANCE]</text>
+<line x1="711.5" y1="399" x2="858.5" y2="399" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="785.0" y="394" text-anchor="middle" font-size="10.5">nextMove(MovementContext) [per enemy]</text>
+<line x1="858.5" y1="435" x2="711.5" y2="435" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="785.0" y="430" text-anchor="middle" font-size="10.5">next Position</text>
+<rect x="40" y="457" width="1490" height="22" fill="#f8f8f8" stroke="#000" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="785.0" y="472" text-anchor="middle" font-size="10" font-style="italic">If enemy collides with hero -&gt; hero.loseLife(), respawn, publish(LifeLost)</text>
+<line x1="711.5" y1="503" x2="711.5" y2="503" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="711.5" y="498" text-anchor="middle" font-size="10.5">gemSpawner.maybeSpawn(state, rng)</text>
+<line x1="564.5" y1="539" x2="417.5" y2="539" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="491.0" y="534" text-anchor="middle" font-size="10.5">updated GameState</text>
+<line x1="417.5" y1="575" x2="1299.5" y2="575" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="858.5" y="570" text-anchor="middle" font-size="10.5">toGameStateDto(id, level, state)</text>
+<line x1="1299.5" y1="611" x2="417.5" y2="611" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="858.5" y="606" text-anchor="middle" font-size="10.5">GameStateDto</text>
+<line x1="417.5" y1="647" x2="1152.5" y2="647" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="785.0" y="642" text-anchor="middle" font-size="10.5">eventLog.drain()</text>
+<line x1="1152.5" y1="683" x2="417.5" y2="683" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="785.0" y="678" text-anchor="middle" font-size="10.5">List&lt;DomainEventDto&gt;</text>
+<line x1="417.5" y1="719" x2="270.5" y2="719" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="344.0" y="714" text-anchor="middle" font-size="10.5">200 OK MoveResponse {state, events}</text>
+<line x1="270.5" y1="755" x2="1446.5" y2="755" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="858.5" y="750" text-anchor="middle" font-size="10.5">emit events$ (flash life / gem / teleport)</text>
+<line x1="270.5" y1="791" x2="417.5" y2="791" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="344.0" y="786" text-anchor="middle" font-size="10.5">GET /api/games/{id}/hud</text>
+<line x1="417.5" y1="827" x2="564.5" y2="827" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="491.0" y="822" text-anchor="middle" font-size="10.5">getHud(gameId) -&gt; HudProjector.state()</text>
+<line x1="564.5" y1="863" x2="417.5" y2="863" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="491.0" y="858" text-anchor="middle" font-size="10.5">HudState (Compass bearing)</text>
+<line x1="417.5" y1="899" x2="1299.5" y2="899" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="858.5" y="894" text-anchor="middle" font-size="10.5">toHudDto(hud, state)</text>
+<line x1="417.5" y1="935" x2="270.5" y2="935" stroke="#000" stroke-width="1.3" stroke-dasharray="5,4" marker-end="url(#open-arrow)"/>
+<text x="344.0" y="930" text-anchor="middle" font-size="10.5">200 OK HudDto</text>
+<line x1="270.5" y1="971" x2="1446.5" y2="971" stroke="#000" stroke-width="1.3" marker-end="url(#arrow)"/>
+<text x="858.5" y="966" text-anchor="middle" font-size="10.5">Update HUD signals</text>
+</svg>

@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+
+actor Player
+participant "LEVELSELECT /\nGameService" as Client
+participant "GameController" as Ctrl
+participant "GameFacadeImpl" as Facade
+participant "LevelRegistry" as Levels
+participant "MazeSource\n(JsonMazeSource)" as MazeSrc
+participant "EnemyPlacer &\nGuardianFactory" as Creation
+participant "GameRegistry\n(Singleton)" as Repo
+participant "HudAdapterImpl" as Adapter
+
+Player -> Client : Enter name, choose level & maze
+Client -> Ctrl : POST /api/games\n{playerName, mazeId, level, seed?}
+Ctrl -> Facade : startGame(playerName, mazeId, level, seed)
+Facade -> Levels : get(level)
+Levels --> Facade : EnemyMovementStrategy
+Facade -> MazeSrc : load(mazeId)
+MazeSrc --> Facade : Maze (validated)
+Facade -> Creation : choosePositions(maze, count, rng)\n& create(pos)
+Creation --> Facade : List<MovableEnemy>
+Facade -> Repo : saveConfig(gameId, SessionConfig)\nsave(gameId, GameState)
+Facade --> Ctrl : gameId
+Ctrl -> Facade : getGame(gameId)
+Facade --> Ctrl : GameState
+Ctrl -> Adapter : toGameStateDto(gameId, level, state)
+Adapter --> Ctrl : GameStateDto
+Ctrl --> Client : 201 Created (GameStateDto)
+Client --> Player : Navigate to /game
+@enduml
