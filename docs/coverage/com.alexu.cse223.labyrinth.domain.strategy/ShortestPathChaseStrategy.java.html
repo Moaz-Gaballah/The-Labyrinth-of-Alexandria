@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShortestPathChaseStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">ShortestPathChaseStrategy.java</span></div><h1>ShortestPathChaseStrategy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * An {@link EnemyMovementStrategy} for the {@code &quot;HARD&quot;} level that pursues the hero along a
+ * shortest path.
+ *
+ * &lt;p&gt;If no path to the hero exists through currently legal cells, the enemy falls back to a
+ * uniformly random legal move.
+ */
+@Component
+<span class="fc" id="L23">public class ShortestPathChaseStrategy implements EnemyMovementStrategy {</span>
+
+    /**
+     * Returns the level identifier {@code &quot;HARD&quot;}.
+     *
+     * @return {@code &quot;HARD&quot;}
+     */
+    @Override
+    public String levelId() {
+<span class="fc" id="L32">        return &quot;HARD&quot;;</span>
+    }
+
+    /**
+     * Selects the first step along a shortest legal path toward the hero, or a random legal move
+     * if unreachable.
+     *
+     * &lt;p&gt;Returns the enemy's current position if no legal moves are available.
+     *
+     * @param enemy the enemy to move; must not be {@code null}
+     * @param context the current movement context; must not be {@code null}
+     * @return the chosen next position, or the enemy's current position if blocked
+     * @throws NullPointerException if {@code enemy} or {@code context} is {@code null}
+     */
+    @Override
+    public Position nextMove(Enemy enemy, MovementContext context) {
+<span class="fc" id="L48">        Position current = enemy.position();</span>
+<span class="fc" id="L49">        List&lt;Position&gt; moves = MovementRules.legalMoves(current, context);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (moves.isEmpty()) {</span>
+<span class="fc" id="L51">            return current;</span>
+        }
+
+<span class="fc" id="L54">        Position step = firstStepTowards(current, context.hero(), context);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (step != null) {</span>
+<span class="fc" id="L56">            return step;</span>
+        }
+<span class="fc" id="L58">        return moves.get(context.random().nextInt(moves.size()));</span>
+    }
+
+    /**
+     * Finds the first legal step from {@code start} along a breadth-first shortest path to
+     * {@code target}, or {@code null} if unreachable.
+     */
+    private static Position firstStepTowards(Position start, Position target,
+                                             MovementContext context) {
+<span class="fc" id="L67">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L68">        Map&lt;Position, Position&gt; firstStep = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L69">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+
+<span class="fc" id="L71">        visited.add(start);</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        for (Position move : MovementRules.legalMoves(start, context)) {</span>
+<span class="fc" id="L73">            visited.add(move);</span>
+<span class="fc" id="L74">            firstStep.put(move, move);</span>
+<span class="fc" id="L75">            queue.add(move);</span>
+<span class="fc" id="L76">        }</span>
+
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L79">            Position cell = queue.poll();</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            if (cell.equals(target)) {</span>
+<span class="fc" id="L81">                return firstStep.get(cell);</span>
+            }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            for (Position next : MovementRules.legalMoves(cell, context)) {</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                if (visited.add(next)) {</span>
+<span class="fc" id="L85">                    firstStep.put(next, firstStep.get(cell));</span>
+<span class="fc" id="L86">                    queue.add(next);</span>
+                }
+<span class="fc" id="L88">            }</span>
+<span class="fc" id="L89">        }</span>
+<span class="fc" id="L90">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

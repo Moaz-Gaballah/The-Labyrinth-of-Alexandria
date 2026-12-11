@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameState.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">GameState.java</span></div><h1>GameState.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Holds the mutable state of a single labyrinth game session.
+ *
+ * &lt;p&gt;The aggregate tracks the maze, hero, enemies, uncollected gems, turn count, start time, and
+ * game status. Enemy and gem collections are exposed through read-only views; gems must be added
+ * or removed through {@link #addGem(Gem)} and {@link #removeGemAt(Position)}.
+ *
+ * &lt;p&gt;This class is not thread-safe. Callers must provide external synchronization when a single
+ * instance is accessed by multiple threads.
+ *
+ * @see Maze
+ * @see Hero
+ * @see GameStatus
+ */
+public class GameState {
+
+    private final Maze maze;
+    private final Hero hero;
+    private final List&lt;MovableEnemy&gt; enemies;
+    private final Set&lt;Gem&gt; gems;
+    private final Instant startedAt;
+
+    private int turn;
+    private GameStatus status;
+
+    /**
+     * Creates a new game in {@link GameStatus#IN_PROGRESS} at turn {@code 0} with no gems.
+     *
+     * @param maze the validated maze for this session; must not be {@code null}
+     * @param hero the hero participating in this session; must not be {@code null}
+     * @param enemies the initial enemies; must not be {@code null} or contain {@code null}
+     * @param startedAt the instant at which the session started; must not be {@code null}
+     * @throws NullPointerException if any argument is {@code null} or if {@code enemies}
+     *     contains a {@code null} element
+     */
+<span class="fc" id="L46">    public GameState(Maze maze, Hero hero, List&lt;MovableEnemy&gt; enemies, Instant startedAt) {</span>
+<span class="fc" id="L47">        this.maze = Objects.requireNonNull(maze, &quot;maze&quot;);</span>
+<span class="fc" id="L48">        this.hero = Objects.requireNonNull(hero, &quot;hero&quot;);</span>
+<span class="fc" id="L49">        this.enemies = List.copyOf(Objects.requireNonNull(enemies, &quot;enemies&quot;));</span>
+<span class="fc" id="L50">        this.gems = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L51">        this.startedAt = Objects.requireNonNull(startedAt, &quot;startedAt&quot;);</span>
+<span class="fc" id="L52">        this.turn = 0;</span>
+<span class="fc" id="L53">        this.status = GameStatus.IN_PROGRESS;</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * Returns the maze associated with this session.
+     *
+     * @return the maze, never {@code null}
+     */
+    public Maze maze() {
+<span class="fc" id="L62">        return this.maze;</span>
+    }
+
+    /**
+     * Returns the hero participating in this session.
+     *
+     * @return the hero, never {@code null}
+     */
+    public Hero hero() {
+<span class="fc" id="L71">        return this.hero;</span>
+    }
+
+    /**
+     * Returns an unmodifiable snapshot of the enemies supplied at construction.
+     *
+     * @return an unmodifiable list of enemies, never {@code null}
+     */
+    public List&lt;MovableEnemy&gt; enemies() {
+<span class="fc" id="L80">        return this.enemies;</span>
+    }
+
+    /**
+     * Returns an unmodifiable view of the uncollected gems.
+     *
+     * &lt;p&gt;The view reflects later changes made through {@link #addGem(Gem)} and
+     * {@link #removeGemAt(Position)}.
+     *
+     * @return an unmodifiable set of gems, never {@code null}
+     */
+    public Set&lt;Gem&gt; gems() {
+<span class="fc" id="L92">        return Collections.unmodifiableSet(this.gems);</span>
+    }
+
+    /**
+     * Returns the current turn number.
+     *
+     * @return the number of turns completed, starting at {@code 0}
+     */
+    public int turn() {
+<span class="fc" id="L101">        return this.turn;</span>
+    }
+
+    /**
+     * Returns the current game status.
+     *
+     * @return the status, never {@code null}
+     */
+    public GameStatus status() {
+<span class="fc" id="L110">        return this.status;</span>
+    }
+
+    /**
+     * Calculates the time elapsed since the session started.
+     *
+     * @param now the current instant; must not be {@code null}
+     * @return the non-negative elapsed time; {@link Duration#ZERO} if {@code now} precedes the
+     *     start instant
+     * @throws NullPointerException if {@code now} is {@code null}
+     */
+    public Duration elapsed(Instant now) {
+<span class="fc" id="L122">        Objects.requireNonNull(now, &quot;now&quot;);</span>
+<span class="fc" id="L123">        Duration elapsed = Duration.between(this.startedAt, now);</span>
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        return elapsed.isNegative() ? Duration.ZERO : elapsed;</span>
+    }
+
+    /**
+     * Advances the turn counter by one.
+     */
+    public void nextTurn() {
+<span class="fc" id="L131">        this.turn++;</span>
+<span class="fc" id="L132">    }</span>
+
+    /**
+     * Adds a gem to the board.
+     *
+     * &lt;p&gt;If an equal gem is already present, the set is unchanged.
+     *
+     * @param gem the gem to add; must not be {@code null}
+     * @throws NullPointerException if {@code gem} is {@code null}
+     */
+    public void addGem(Gem gem) {
+<span class="fc" id="L143">        this.gems.add(Objects.requireNonNull(gem, &quot;gem&quot;));</span>
+<span class="fc" id="L144">    }</span>
+
+    /**
+     * Removes the gem at the given position, if one is present.
+     *
+     * @param position the position to check; must not be {@code null}
+     * @return {@code true} if a gem was removed, otherwise {@code false}
+     * @throws NullPointerException if {@code position} is {@code null}
+     */
+    public boolean removeGemAt(Position position) {
+<span class="fc" id="L154">        Objects.requireNonNull(position, &quot;position&quot;);</span>
+<span class="fc" id="L155">        return this.gems.remove(new Gem(position));</span>
+    }
+
+    /**
+     * Marks the game as finished with a terminal status.
+     *
+     * @param result the terminal status; must be {@link GameStatus#WON} or
+     *     {@link GameStatus#LOST}
+     * @throws IllegalArgumentException if {@code result} is {@link GameStatus#IN_PROGRESS}
+     * @throws NullPointerException if {@code result} is {@code null}
+     */
+    public void finish(GameStatus result) {
+<span class="fc" id="L167">        Objects.requireNonNull(result, &quot;result&quot;);</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (result == GameStatus.IN_PROGRESS) {</span>
+<span class="fc" id="L169">            throw new IllegalArgumentException(&quot;result must be WON or LOST&quot;);</span>
+        }
+<span class="fc" id="L171">        this.status = result;</span>
+<span class="fc" id="L172">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

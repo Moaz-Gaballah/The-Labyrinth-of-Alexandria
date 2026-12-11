@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">MazeBuilder.java</span></div><h1>MazeBuilder.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Builds immutable {@link Maze} instances step by step.
+ *
+ * &lt;p&gt;The builder first needs a grid size, then any number of individual cells and bidirectional
+ * loophole pairs. Cells that are never configured default to {@link Cell#WALL}, so callers only
+ * need to describe the walkable parts of a maze.
+ *
+ * &lt;p&gt;Configuration calls may be made in any order; all positions are validated against the
+ * configured size when {@link #build()} is called. A builder may be reused, and every call to
+ * {@link #build()} produces an independent {@link Maze}.
+ *
+ * &lt;p&gt;This class is not thread-safe.
+ *
+ * @see Maze
+ * @see Cell
+ * @see Position
+ */
+<span class="fc" id="L28">public class MazeBuilder {</span>
+
+<span class="fc" id="L30">    private final Map&lt;Position, Cell&gt; cells = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L31">    private final Map&lt;Position, Position&gt; loopholes = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L32">    private int width = -1;</span>
+<span class="fc" id="L33">    private int height = -1;</span>
+
+    /**
+     * Sets the dimensions of the maze to build.
+     *
+     * @param width the number of columns; must be positive
+     * @param height the number of rows; must be positive
+     * @return this builder, for chaining
+     * @throws IllegalArgumentException if {@code width} or {@code height} is not positive
+     */
+    public MazeBuilder size(int width, int height) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (width &lt;= 0) {</span>
+<span class="fc" id="L45">            throw new IllegalArgumentException(&quot;width must be positive: &quot; + width);</span>
+        }
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (height &lt;= 0) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;height must be positive: &quot; + height);</span>
+        }
+<span class="fc" id="L50">        this.width = width;</span>
+<span class="fc" id="L51">        this.height = height;</span>
+<span class="fc" id="L52">        return this;</span>
+    }
+
+    /**
+     * Sets the cell at the given position.
+     *
+     * &lt;p&gt;If the position was already configured, the new cell replaces the previous one. The
+     * position is checked against the configured size by {@link #build()}.
+     *
+     * @param position the position to configure; must not be {@code null}
+     * @param cell the cell type at {@code position}; must not be {@code null}
+     * @return this builder, for chaining
+     * @throws NullPointerException if {@code position} or {@code cell} is {@code null}
+     */
+    public MazeBuilder cell(Position position, Cell cell) {
+<span class="fc" id="L67">        this.cells.put(Objects.requireNonNull(position, &quot;position&quot;),</span>
+<span class="fc" id="L68">                Objects.requireNonNull(cell, &quot;cell&quot;));</span>
+<span class="fc" id="L69">        return this;</span>
+    }
+
+    /**
+     * Registers a bidirectional loophole pair.
+     *
+     * &lt;p&gt;After {@link #build()}, the resulting maze teleports from {@code first} to {@code second}
+     * and from {@code second} to {@code first}. Registering a position again replaces its previous
+     * partner. The positions are checked against the configured size by {@link #build()}.
+     *
+     * @param first one endpoint of the pair; must not be {@code null}
+     * @param second the other endpoint of the pair; must not be {@code null}
+     * @return this builder, for chaining
+     * @throws NullPointerException if {@code first} or {@code second} is {@code null}
+     * @throws IllegalArgumentException if {@code first} and {@code second} are the same position
+     */
+    public MazeBuilder loopholePair(Position first, Position second) {
+<span class="fc" id="L86">        Objects.requireNonNull(first, &quot;first&quot;);</span>
+<span class="fc" id="L87">        Objects.requireNonNull(second, &quot;second&quot;);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (first.equals(second)) {</span>
+<span class="fc" id="L89">            throw new IllegalArgumentException(&quot;loophole endpoints must be different&quot;);</span>
+        }
+<span class="fc" id="L91">        this.loopholes.put(first, second);</span>
+<span class="fc" id="L92">        this.loopholes.put(second, first);</span>
+<span class="fc" id="L93">        return this;</span>
+    }
+
+    /**
+     * Builds a new immutable maze from the configured size, cells, and loophole pairs.
+     *
+     * &lt;p&gt;Unconfigured cells default to {@link Cell#WALL}.
+     *
+     * @return a new maze with the configured contents, never {@code null}
+     * @throws IllegalStateException if no valid size has been configured
+     * @throws IllegalArgumentException if a configured cell or loophole position lies outside the
+     *     configured dimensions
+     */
+    public Maze build() {
+<span class="pc bpc" id="L107" title="1 of 4 branches missed.">        if (this.width &lt;= 0 || this.height &lt;= 0) {</span>
+<span class="fc" id="L108">            throw new IllegalStateException(&quot;size must be configured before building a maze&quot;);</span>
+        }
+
+<span class="fc" id="L111">        Cell[][] grid = new Cell[this.height][this.width];</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (int y = 0; y &lt; this.height; y++) {</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            for (int x = 0; x &lt; this.width; x++) {</span>
+<span class="fc" id="L114">                grid[y][x] = Cell.WALL;</span>
+            }
+        }
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        for (Map.Entry&lt;Position, Cell&gt; entry : this.cells.entrySet()) {</span>
+<span class="fc" id="L119">            Position position = entry.getKey();</span>
+<span class="fc" id="L120">            requireInBounds(position, &quot;cell&quot;);</span>
+<span class="fc" id="L121">            grid[position.y()][position.x()] = entry.getValue();</span>
+<span class="fc" id="L122">        }</span>
+
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        for (Position position : this.loopholes.keySet()) {</span>
+<span class="fc" id="L125">            requireInBounds(position, &quot;loophole&quot;);</span>
+<span class="fc" id="L126">        }</span>
+
+<span class="fc" id="L128">        return new Maze(grid, this.loopholes);</span>
+    }
+
+    private void requireInBounds(Position position, String what) {
+<span class="pc bpc" id="L132" title="1 of 4 branches missed.">        if (position.x() &lt; 0 || position.x() &gt;= this.width</span>
+<span class="pc bpc" id="L133" title="1 of 4 branches missed.">                || position.y() &lt; 0 || position.y() &gt;= this.height) {</span>
+<span class="fc" id="L134">            throw new IllegalArgumentException(</span>
+                    what + &quot; position is outside the &quot; + this.width + &quot;x&quot; + this.height
+                            + &quot; maze: &quot; + position);
+        }
+<span class="fc" id="L138">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

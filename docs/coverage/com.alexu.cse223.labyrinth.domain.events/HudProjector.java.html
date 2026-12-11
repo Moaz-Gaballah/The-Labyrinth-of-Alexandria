@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HudProjector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events</a> &gt; <span class="el_source">HudProjector.java</span></div><h1>HudProjector.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeView;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+/**
+ * A {@link GameEventListener} that maintains a projected {@link HudState} from gameplay events.
+ *
+ * &lt;p&gt;This class is not thread-safe.
+ */
+public class HudProjector implements GameEventListener {
+
+    private final MazeView maze;
+    private HudState state;
+
+    /**
+     * Creates a projector initialized with the given maze and starting HUD state.
+     *
+     * &lt;p&gt;The initial bearing is computed immediately from {@code initial.position()} toward the
+     * nearest exit in {@code maze}.
+     *
+     * @param maze the maze view providing exit positions; must not be {@code null}
+     * @param initial the initial HUD state; must not be {@code null}
+     * @throws IllegalArgumentException if {@code maze.exits()} is empty
+     * @throws NullPointerException if {@code maze} or {@code initial} is {@code null}
+     */
+<span class="fc" id="L27">    public HudProjector(MazeView maze, HudState initial) {</span>
+<span class="fc" id="L28">        this.maze = maze;</span>
+<span class="fc" id="L29">        this.state = initial;</span>
+<span class="fc" id="L30">        this.state = build(initial.lives(), initial.position(), initial.turn(), initial.gems());</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Updates the projected HUD state in response to movement, life loss, gem collection, or
+     * teleportation events.
+     *
+     * &lt;p&gt;Unrecognized events and {@code null} are ignored. Any state change recomputes the compass
+     * bearing toward the nearest exit.
+     *
+     * @param event the gameplay event to apply
+     */
+    @Override
+    public void onEvent(GameEvent event) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (event instanceof HeroMoved e) {</span>
+<span class="fc" id="L45">            state = build(state.lives(), e.to(), e.turn(), state.gems());</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        } else if (event instanceof LifeLost e) {</span>
+<span class="fc" id="L47">            state = build(e.livesLeft(), e.respawn(), state.turn(), state.gems());</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        } else if (event instanceof GemCollected e) {</span>
+<span class="fc" id="L49">            state = build(e.livesLeft(), state.position(), state.turn(), e.gems());</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        } else if (event instanceof TeleportedThroughLoophole e) {</span>
+<span class="fc" id="L51">            state = build(state.lives(), e.to(), state.turn(), state.gems());</span>
+        }
+<span class="fc" id="L53">    }</span>
+
+    /**
+     * Returns the current projected HUD state.
+     *
+     * @return the current HUD state, never {@code null}
+     */
+    public HudState state() {
+<span class="fc" id="L61">        return state;</span>
+    }
+
+    private HudState build(int lives, Position position, int turn, int gems) {
+<span class="fc" id="L65">        Position exit = Compass.nearestExit(position, maze.exits());</span>
+<span class="fc" id="L66">        double bearing = Compass.bearing(position, exit);</span>
+<span class="fc" id="L67">        return new HudState(lives, position, turn, gems, state.levelId(), bearing);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

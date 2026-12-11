@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.api.dto.ApiErrorResponse;
+import com.alexu.cse223.labyrinth.domain.adapter.InvalidMazeException;
+import com.alexu.cse223.labyrinth.domain.engine.GameOverException;
+import com.alexu.cse223.labyrinth.domain.engine.IllegalMoveException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.Instant;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
+
+/**
+ * Translates domain and validation exceptions into structured {@link ApiErrorResponse} payloads
+ * with appropriate HTTP status codes (400, 404, 409).
+ *
+ * @see ApiErrorResponse
+ */
+@RestControllerAdvice
+<span class="fc" id="L25">public class GlobalExceptionHandler {</span>
+
+    /**
+     * Handles illegal moves, invalid arguments, bean validation failures, and malformed JSON.
+     *
+     * @param ex the thrown exception
+     * @return structured 400 Bad Request {@link ApiErrorResponse}
+     */
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            IllegalMoveException.class,
+            MethodArgumentNotValidException.class,
+            HttpMessageNotReadableException.class
+    })
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiErrorResponse handleBadRequest(Exception ex) {
+<span class="fc" id="L41">        return new ApiErrorResponse(</span>
+<span class="fc" id="L42">                HttpStatus.BAD_REQUEST.value(),</span>
+<span class="fc" id="L43">                HttpStatus.BAD_REQUEST.getReasonPhrase(),</span>
+<span class="fc" id="L44">                extractBadRequestMessage(ex),</span>
+<span class="fc" id="L45">                Instant.now()</span>
+        );
+    }
+
+    /**
+     * Handles missing game sessions, missing configurations, and missing maze files.
+     *
+     * @param ex the thrown exception
+     * @return structured 404 Not Found {@link ApiErrorResponse}
+     */
+    @ExceptionHandler({
+            NoSuchElementException.class,
+            InvalidMazeException.class
+    })
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiErrorResponse handleNotFound(Exception ex) {
+<span class="fc" id="L61">        return new ApiErrorResponse(</span>
+<span class="fc" id="L62">                HttpStatus.NOT_FOUND.value(),</span>
+<span class="fc" id="L63">                HttpStatus.NOT_FOUND.getReasonPhrase(),</span>
+<span class="fc" id="L64">                ex.getMessage(),</span>
+<span class="fc" id="L65">                Instant.now()</span>
+        );
+    }
+
+    /**
+     * Handles moves attempted on a game that has already ended (WON or LOST).
+     *
+     * @param ex the thrown {@link GameOverException}
+     * @return structured 409 Conflict {@link ApiErrorResponse}
+     */
+    @ExceptionHandler(GameOverException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiErrorResponse handleConflict(GameOverException ex) {
+<span class="fc" id="L78">        return new ApiErrorResponse(</span>
+<span class="fc" id="L79">                HttpStatus.CONFLICT.value(),</span>
+<span class="fc" id="L80">                HttpStatus.CONFLICT.getReasonPhrase(),</span>
+<span class="fc" id="L81">                ex.getMessage(),</span>
+<span class="fc" id="L82">                Instant.now()</span>
+        );
+    }
+
+    private static String extractBadRequestMessage(Exception ex) {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (ex instanceof MethodArgumentNotValidException validationEx) {</span>
+<span class="fc" id="L88">            String details = validationEx.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L89">                    .map(err -&gt; err.getField() + &quot;: &quot; + err.getDefaultMessage())</span>
+<span class="fc" id="L90">                    .collect(Collectors.joining(&quot;; &quot;));</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            return details.isBlank() ? &quot;Validation failed&quot; : details;</span>
+        }
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (ex instanceof HttpMessageNotReadableException) {</span>
+<span class="fc" id="L94">            return &quot;Malformed request body or invalid field value&quot;;</span>
+        }
+<span class="fc" id="L96">        return ex.getMessage();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

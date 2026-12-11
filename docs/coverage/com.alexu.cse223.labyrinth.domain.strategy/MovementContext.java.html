@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MovementContext.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">MovementContext.java</span></div><h1>MovementContext.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeView;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import java.util.Set;
+
+/**
+ * Immutable context passed to {@link EnemyMovementStrategy} implementations when choosing an
+ * enemy's next move.
+ *
+ * @param maze the maze view used to check tile walkability
+ * @param hero the hero's current position
+ * @param occupied the set of positions currently occupied and unavailable for movement
+ * @param random the randomness source for tie-breaking or random moves
+ */
+<span class="fc" id="L17">public record MovementContext(MazeView maze, Position hero,</span>
+                              Set&lt;Position&gt; occupied, RandomSource random) {}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

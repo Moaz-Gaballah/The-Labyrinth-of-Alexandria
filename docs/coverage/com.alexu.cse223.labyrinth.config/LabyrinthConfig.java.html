@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LabyrinthConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.config</a> &gt; <span class="el_source">LabyrinthConfig.java</span></div><h1>LabyrinthConfig.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.config;
+
+import com.alexu.cse223.labyrinth.domain.adapter.InvalidMazeException;
+import com.alexu.cse223.labyrinth.domain.adapter.JsonMazeSource;
+import com.alexu.cse223.labyrinth.domain.adapter.MazeSource;
+import com.alexu.cse223.labyrinth.domain.creation.EnemyFactory;
+import com.alexu.cse223.labyrinth.domain.creation.GuardianFactory;
+import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
+import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
+import com.alexu.cse223.labyrinth.domain.events.EventBus;
+import com.alexu.cse223.labyrinth.domain.events.EventLog;
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyPlacer;
+import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.List;
+
+/**
+ * Spring configuration wiring domain services, the {@link GameRegistry} singleton, shipped maze
+ * catalogue registration, and CORS rules for the Angular client.
+ */
+@Configuration
+<span class="nc" id="L35">public class LabyrinthConfig {</span>
+
+    private static final double GEM_SPAWN_PROBABILITY = 0.15;
+    private static final int MAX_BOARD_GEMS = 3;
+<span class="nc" id="L39">    private static final List&lt;String&gt; SHIPPED_MAZE_IDS = List.of(</span>
+            &quot;easy-1&quot;, &quot;easy-2&quot;, &quot;easy-3&quot;, &quot;easy-4&quot;, &quot;easy-5&quot;,
+            &quot;easy-6&quot;, &quot;easy-7&quot;, &quot;easy-8&quot;, &quot;easy-9&quot;, &quot;easy-10&quot;,
+            &quot;medium-1&quot;, &quot;medium-2&quot;, &quot;medium-3&quot;, &quot;medium-4&quot;, &quot;medium-5&quot;,
+            &quot;medium-6&quot;, &quot;medium-7&quot;, &quot;medium-8&quot;, &quot;medium-9&quot;, &quot;medium-10&quot;,
+            &quot;hard-1&quot;, &quot;hard-2&quot;, &quot;hard-3&quot;, &quot;hard-4&quot;, &quot;hard-5&quot;,
+            &quot;hard-6&quot;, &quot;hard-7&quot;, &quot;hard-8&quot;, &quot;hard-9&quot;, &quot;hard-10&quot;
+    );
+
+    /**
+     * Exposes the shared {@link GameRegistry} singleton as a Spring bean (also satisfying
+     * {@code GameRepository}).
+     *
+     * @return the {@link GameRegistry} singleton instance
+     */
+    @Bean
+    public GameRegistry gameRegistry() {
+<span class="nc" id="L56">        return GameRegistry.getInstance();</span>
+    }
+
+    /**
+     * Provides the JSON classpath {@link MazeSource} loader.
+     *
+     * @return a {@link JsonMazeSource} reading from {@code classpath:mazes/}
+     */
+    @Bean
+    public MazeSource mazeSource() {
+<span class="nc" id="L66">        return new JsonMazeSource();</span>
+    }
+
+    /**
+     * Provides the {@link EnemyFactory} creating guardian enemies.
+     *
+     * @return a {@link GuardianFactory} instance
+     */
+    @Bean
+    public EnemyFactory enemyFactory() {
+<span class="nc" id="L76">        return new GuardianFactory();</span>
+    }
+
+    /**
+     * Provides the {@link EnemyPlacer} used to pick valid initial enemy coordinates.
+     *
+     * @return an {@link EnemyPlacer} instance
+     */
+    @Bean
+    public EnemyPlacer enemyPlacer() {
+<span class="nc" id="L86">        return new EnemyPlacer();</span>
+    }
+
+    /**
+     * Provides the {@link GemSpawner} configured with the spec defaults ({@code p = 0.15, G = 3}).
+     *
+     * @return a {@link GemSpawner} instance
+     */
+    @Bean
+    public GemSpawner gemSpawner() {
+<span class="nc" id="L96">        return new GemSpawner(GEM_SPAWN_PROBABILITY, MAX_BOARD_GEMS);</span>
+    }
+
+    /**
+     * Provides the {@link EventBus} used to publish domain gameplay events.
+     *
+     * @return an {@link EventBus} instance
+     */
+    @Bean
+    public EventBus eventBus() {
+<span class="nc" id="L106">        return new EventBus();</span>
+    }
+
+    /**
+     * Provides an {@link EventLog} subscribed to the shared {@link EventBus} for capturing
+     * per-turn domain events.
+     *
+     * @param eventBus the event bus to subscribe to
+     * @return a subscribed {@link EventLog} instance
+     */
+    @Bean
+    public EventLog eventLog(EventBus eventBus) {
+<span class="nc" id="L118">        EventLog log = new EventLog();</span>
+<span class="nc" id="L119">        eventBus.subscribe(log);</span>
+<span class="nc" id="L120">        return log;</span>
+    }
+
+    /**
+     * Provides a default {@link GameEngine} bean wired to the first registered difficulty strategy.
+     *
+     * @param levelRegistry registry of available enemy movement strategies
+     * @param gemSpawner gem spawner invoked on active turns
+     * @param eventBus event bus receiving domain events
+     * @return a {@link GameEngine} instance
+     */
+    @Bean
+    public GameEngine gameEngine(
+            LevelRegistry levelRegistry,
+            GemSpawner gemSpawner,
+            EventBus eventBus
+    ) {
+<span class="nc" id="L137">        String defaultLevelId = levelRegistry.ids().get(0);</span>
+<span class="nc" id="L138">        EnemyMovementStrategy defaultStrategy = levelRegistry.get(defaultLevelId);</span>
+<span class="nc" id="L139">        RandomSource random = new SeededRandomSource(System.nanoTime());</span>
+<span class="nc" id="L140">        return new GameEngine(defaultStrategy, random, gemSpawner, eventBus);</span>
+    }
+
+    /**
+     * Registers shipped maze metadata into {@link GameRegistry} on application startup.
+     *
+     * @param gameRegistry singleton registry holding the maze catalogue
+     * @param mazeSource loader used to inspect shipped maze dimensions
+     * @return {@link ApplicationRunner} populating the maze catalogue
+     */
+    @Bean
+    public ApplicationRunner mazeCatalogueInitializer(GameRegistry gameRegistry, MazeSource mazeSource) {
+<span class="nc" id="L152">        return args -&gt; {</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">            for (String mazeId : SHIPPED_MAZE_IDS) {</span>
+                try {
+<span class="nc" id="L155">                    Maze maze = mazeSource.load(mazeId);</span>
+<span class="nc" id="L156">                    Cell[][] cells = new Cell[maze.height()][maze.width()];</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                    for (int y = 0; y &lt; maze.height(); y++) {</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">                        for (int x = 0; x &lt; maze.width(); x++) {</span>
+<span class="nc" id="L159">                            cells[y][x] = maze.cellAt(new Position(x, y));</span>
+                        }
+                    }
+<span class="nc" id="L162">                    gameRegistry.registerMaze(new MazeInfo(mazeId, mazeId, maze.width(), maze.height(), cells));</span>
+<span class="nc" id="L163">                } catch (InvalidMazeException ignored) {</span>
+                    // Shipped maze resource not present on classpath yet
+<span class="nc" id="L165">                }</span>
+<span class="nc" id="L166">            }</span>
+<span class="nc" id="L167">        };</span>
+    }
+
+    /**
+     * Enables CORS for the Angular development server ({@code http://localhost:4200}) on {@code /api/**}.
+     *
+     * @return configured {@link WebMvcConfigurer}
+     */
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+<span class="nc" id="L177">        return new WebMvcConfigurer() {</span>
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+<span class="nc" id="L180">                registry.addMapping(&quot;/api/**&quot;)</span>
+<span class="nc" id="L181">                        .allowedOrigins(&quot;http://localhost:4200&quot;)</span>
+<span class="nc" id="L182">                        .allowedMethods(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;);</span>
+<span class="nc" id="L183">            }</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

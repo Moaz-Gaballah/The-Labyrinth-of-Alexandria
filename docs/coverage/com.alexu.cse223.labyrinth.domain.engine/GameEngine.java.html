@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">GameEngine.java</span></div><h1>GameEngine.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.events.EventBus;
+import com.alexu.cse223.labyrinth.domain.events.GameEnded;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.HeroMoved;
+import com.alexu.cse223.labyrinth.domain.events.LifeLost;
+import com.alexu.cse223.labyrinth.domain.events.TeleportedThroughLoophole;
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.MovableEnemy;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.MovementContext;
+
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Executes single-turn gameplay steps for a {@link GameState}, enforcing movement rules, cell
+ * effects, enemy turns, gem spawning, and domain event publication.
+ */
+public class GameEngine {
+
+    private final EnemyMovementStrategy strategy;
+    private final RandomSource random;
+    private final GemSpawner spawner;
+    private final EventBus bus;
+
+    /**
+     * Creates a game engine configured with the given strategy, randomness source, gem spawner,
+     * and event bus.
+     *
+     * @param strategy the enemy movement strategy for this session; must not be {@code null}
+     * @param random the randomness source for enemy movement and gem spawning; must not be
+     *     {@code null}
+     * @param spawner the gem spawner invoked at the end of active turns; must not be {@code null}
+     * @param bus the event bus receiving domain events; must not be {@code null}
+     * @throws NullPointerException if any argument is {@code null}
+     */
+    public GameEngine(EnemyMovementStrategy strategy, RandomSource random,
+<span class="fc" id="L46">                      GemSpawner spawner, EventBus bus) {</span>
+<span class="fc" id="L47">        this.strategy = Objects.requireNonNull(strategy, &quot;strategy&quot;);</span>
+<span class="fc" id="L48">        this.random = Objects.requireNonNull(random, &quot;random&quot;);</span>
+<span class="fc" id="L49">        this.spawner = Objects.requireNonNull(spawner, &quot;spawner&quot;);</span>
+<span class="fc" id="L50">        this.bus = Objects.requireNonNull(bus, &quot;bus&quot;);</span>
+<span class="fc" id="L51">    }</span>
+
+    /**
+     * Advances the game by one turn, moving the hero in the given direction and resolving all
+     * resulting effects.
+     *
+     * @param state the mutable game state; must not be {@code null}
+     * @param direction the direction in which the hero attempts to move; must not be {@code null}
+     * @throws NullPointerException if {@code state} or {@code direction} is {@code null}
+     * @throws GameOverException if the game is not {@link GameStatus#IN_PROGRESS}
+     * @throws IllegalMoveException if the target cell is out of bounds or a {@link Cell#WALL}
+     */
+    public void move(GameState state, Direction direction) {
+<span class="fc" id="L64">        Objects.requireNonNull(state, &quot;state&quot;);</span>
+<span class="fc" id="L65">        Objects.requireNonNull(direction, &quot;direction&quot;);</span>
+
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (state.status() != GameStatus.IN_PROGRESS) {</span>
+<span class="fc" id="L68">            throw new GameOverException(&quot;Game has already ended with status: &quot; + state.status());</span>
+        }
+
+<span class="fc" id="L71">        Position from = state.hero().position();</span>
+<span class="fc" id="L72">        Position target = step(from, direction);</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        if (!state.maze().contains(target) || state.maze().cellAt(target) == Cell.WALL) {</span>
+<span class="fc" id="L74">            throw new IllegalMoveException(&quot;Cannot move &quot; + direction + &quot; to &quot; + target);</span>
+        }
+
+<span class="fc" id="L77">        state.hero().moveTo(target);</span>
+<span class="fc" id="L78">        state.nextTurn();</span>
+<span class="fc" id="L79">        bus.publish(new HeroMoved(from, target, state.turn()));</span>
+
+<span class="fc" id="L81">        applyCellEffects(state);</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (state.status() != GameStatus.IN_PROGRESS) {</span>
+<span class="fc" id="L83">            return;</span>
+        }
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (isCaught(state)) {</span>
+<span class="fc" id="L87">            loseLife(state);</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">            if (state.status() != GameStatus.IN_PROGRESS) {</span>
+<span class="nc" id="L89">                return;</span>
+            }
+        }
+
+<span class="fc" id="L93">        moveEnemies(state);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (isCaught(state)) {</span>
+<span class="fc" id="L95">            loseLife(state);</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (state.status() != GameStatus.IN_PROGRESS) {</span>
+<span class="nc" id="L97">                return;</span>
+            }
+        }
+
+<span class="fc" id="L101">        spawner.spawn(state, random);</span>
+<span class="fc" id="L102">    }</span>
+
+    private void applyCellEffects(GameState state) {
+<span class="fc" id="L105">        Position pos = state.hero().position();</span>
+<span class="fc" id="L106">        Cell cell = state.maze().cellAt(pos);</span>
+
+<span class="fc bfc" id="L108" title="All 4 branches covered.">        switch (cell) {</span>
+            case EXIT -&gt; {
+<span class="fc" id="L110">                finish(state, GameStatus.WON);</span>
+<span class="fc" id="L111">                return;</span>
+            }
+            case WELL -&gt; {
+<span class="fc" id="L114">                loseLife(state);</span>
+<span class="fc" id="L115">                return;</span>
+            }
+            case LOOPHOLE -&gt; {
+<span class="fc" id="L118">                Position partner = state.maze().partnerOf(pos);</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">                if (partner != null) {</span>
+<span class="fc" id="L120">                    state.hero().moveTo(partner);</span>
+<span class="fc" id="L121">                    bus.publish(new TeleportedThroughLoophole(pos, partner));</span>
+                }
+<span class="fc" id="L123">            }</span>
+            default -&gt; {
+                // ENTRANCE and FLOOR have no intrinsic tile effect.
+            }
+        }
+
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        if (state.removeGemAt(state.hero().position())) {</span>
+<span class="fc" id="L130">            state.hero().collectGem();</span>
+<span class="fc" id="L131">            bus.publish(new GemCollected(state.hero().gemsCollected(), state.hero().lives()));</span>
+        }
+<span class="fc" id="L133">    }</span>
+
+    private void moveEnemies(GameState state) {
+<span class="fc" id="L136">        Set&lt;Position&gt; occupied = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        for (MovableEnemy enemy : state.enemies()) {</span>
+<span class="fc" id="L138">            occupied.add(enemy.position());</span>
+<span class="fc" id="L139">        }</span>
+
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (MovableEnemy enemy : state.enemies()) {</span>
+<span class="fc" id="L142">            occupied.remove(enemy.position());</span>
+<span class="fc" id="L143">            MovementContext context = new MovementContext(</span>
+<span class="fc" id="L144">                    state.maze(), state.hero().position(), Set.copyOf(occupied), random);</span>
+<span class="fc" id="L145">            Position next = strategy.nextMove(enemy, context);</span>
+<span class="fc" id="L146">            enemy.moveTo(next);</span>
+<span class="fc" id="L147">            occupied.add(next);</span>
+<span class="fc" id="L148">        }</span>
+<span class="fc" id="L149">    }</span>
+
+    private boolean isCaught(GameState state) {
+<span class="fc" id="L152">        Position heroPos = state.hero().position();</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (MovableEnemy enemy : state.enemies()) {</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">            if (enemy.position().equals(heroPos)) {</span>
+<span class="fc" id="L155">                return true;</span>
+            }
+<span class="fc" id="L157">        }</span>
+<span class="fc" id="L158">        return false;</span>
+    }
+
+    private void teleportEnemiesAway(GameState state) {
+<span class="fc" id="L162">        Position entrance = state.maze().entrance();</span>
+<span class="fc" id="L163">        java.util.List&lt;Position&gt; candidates = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L164">        java.util.List&lt;Position&gt; fallback = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (Position cell : state.maze().floorCells()) {</span>
+<span class="pc bpc" id="L166" title="1 of 2 branches missed.">            if (state.maze().isEnemyWalkable(cell)</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                    &amp;&amp; !state.maze().exits().contains(cell)</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                    &amp;&amp; !cell.equals(entrance)) {</span>
+<span class="fc" id="L169">                int dist = Math.abs(cell.x() - entrance.x()) + Math.abs(cell.y() - entrance.y());</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                if (dist &gt;= 4) {</span>
+<span class="nc" id="L171">                    candidates.add(cell);</span>
+                } else {
+<span class="fc" id="L173">                    fallback.add(cell);</span>
+                }
+            }
+<span class="fc" id="L176">        }</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        java.util.List&lt;Position&gt; pool = candidates.size() &gt;= state.enemies().size()</span>
+<span class="fc" id="L178">                ? candidates</span>
+<span class="fc" id="L179">                : new java.util.ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        if (pool.isEmpty()) {</span>
+<span class="fc" id="L181">            pool.addAll(candidates);</span>
+<span class="fc" id="L182">            pool.addAll(fallback);</span>
+        }
+<span class="fc" id="L184">        Set&lt;Position&gt; blocked = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (MovableEnemy enemy : state.enemies()) {</span>
+<span class="fc" id="L186">            java.util.List&lt;Position&gt; safe = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for (Position candidate : pool) {</span>
+<span class="fc" id="L188">                blocked.add(candidate);</span>
+<span class="pc bpc" id="L189" title="1 of 2 branches missed.">                if (isExitReachableWithout(state, blocked)) {</span>
+<span class="nc" id="L190">                    safe.add(candidate);</span>
+                }
+<span class="fc" id="L192">                blocked.remove(candidate);</span>
+<span class="fc" id="L193">            }</span>
+            Position dest;
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">            if (!safe.isEmpty()) {</span>
+<span class="nc" id="L196">                dest = safe.get(random.nextInt(safe.size()));</span>
+<span class="nc" id="L197">                pool.remove(dest);</span>
+<span class="pc bpc" id="L198" title="1 of 2 branches missed.">            } else if (!pool.isEmpty()) {</span>
+<span class="fc" id="L199">                dest = pool.remove(random.nextInt(pool.size()));</span>
+            } else {
+                continue;
+            }
+<span class="fc" id="L203">            enemy.moveTo(dest);</span>
+<span class="fc" id="L204">            blocked.add(dest);</span>
+<span class="fc" id="L205">        }</span>
+<span class="fc" id="L206">    }</span>
+
+    private static boolean isExitReachableWithout(GameState state, Set&lt;Position&gt; blocked) {
+<span class="fc" id="L209">        Position start = state.maze().entrance();</span>
+<span class="fc" id="L210">        java.util.List&lt;Position&gt; exits = state.maze().exits();</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">        if (exits.isEmpty()) {</span>
+<span class="nc" id="L212">            return true;</span>
+        }
+<span class="fc" id="L214">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L215">        java.util.Deque&lt;Position&gt; queue = new java.util.ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L216">        visited.add(start);</span>
+<span class="fc" id="L217">        queue.add(start);</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L219">            Position cur = queue.poll();</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">            if (exits.contains(cur)) {</span>
+<span class="nc" id="L221">                return true;</span>
+            }
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            for (Direction dir : Direction.values()) {</span>
+<span class="fc" id="L224">                Position next = step(cur, dir);</span>
+<span class="fc bfc" id="L225" title="All 2 branches covered.">                if (state.maze().contains(next)</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">                        &amp;&amp; !visited.contains(next)</span>
+<span class="fc bfc" id="L227" title="All 2 branches covered.">                        &amp;&amp; !blocked.contains(next)</span>
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">                        &amp;&amp; state.maze().cellAt(next) != Cell.WALL</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">                        &amp;&amp; state.maze().cellAt(next) != Cell.WELL) {</span>
+<span class="fc" id="L230">                    visited.add(next);</span>
+<span class="fc" id="L231">                    queue.add(next);</span>
+                }
+            }
+<span class="fc" id="L234">        }</span>
+<span class="fc" id="L235">        return false;</span>
+    }
+
+    private void loseLife(GameState state) {
+<span class="fc" id="L239">        state.hero().loseLife();</span>
+<span class="fc" id="L240">        int livesLeft = state.hero().lives();</span>
+<span class="fc" id="L241">        Position respawn = state.maze().entrance();</span>
+<span class="fc" id="L242">        state.hero().moveTo(respawn);</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (livesLeft &gt; 0) {</span>
+<span class="fc" id="L244">            teleportEnemiesAway(state);</span>
+        }
+<span class="fc" id="L246">        bus.publish(new LifeLost(respawn, livesLeft));</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">        if (livesLeft == 0) {</span>
+<span class="fc" id="L248">            finish(state, GameStatus.LOST);</span>
+        }
+<span class="fc" id="L250">    }</span>
+
+    private void finish(GameState state, GameStatus result) {
+<span class="fc" id="L253">        state.finish(result);</span>
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        bus.publish(new GameEnded(result == GameStatus.WON, state.turn()));</span>
+<span class="fc" id="L255">    }</span>
+
+    private static Position step(Position from, Direction direction) {
+<span class="fc bfc" id="L258" title="All 4 branches covered.">        return switch (direction) {</span>
+<span class="fc" id="L259">            case UP -&gt; new Position(from.x(), from.y() - 1);</span>
+<span class="fc" id="L260">            case DOWN -&gt; new Position(from.x(), from.y() + 1);</span>
+<span class="fc" id="L261">            case LEFT -&gt; new Position(from.x() - 1, from.y());</span>
+<span class="fc" id="L262">            case RIGHT -&gt; new Position(from.x() + 1, from.y());</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

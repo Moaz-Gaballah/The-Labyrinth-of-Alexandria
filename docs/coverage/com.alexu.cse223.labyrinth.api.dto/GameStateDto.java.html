@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameStateDto.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api.dto</a> &gt; <span class="el_source">GameStateDto.java</span></div><h1>GameStateDto.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api.dto;
+
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.List;
+
+/**
+ * REST DTO matching the Angular client's {@code GameStateDto} contract.
+ *
+ * @param gameId unique game session identifier
+ * @param status current game status ({@code &quot;PLAYING&quot;}, {@code &quot;WON&quot;}, or {@code &quot;LOST&quot;})
+ * @param level active difficulty level identifier
+ * @param turn current turn number
+ * @param lives remaining lives
+ * @param gemsCollected gems collected so far
+ * @param hero current hero position
+ * @param enemies current enemy positions
+ * @param gems active gem positions
+ * @param maze maze dimensions, cells, and loophole pairs
+ * @param maxLives maximum hero lives allowed
+ * @param score final score summary when the game has ended, or {@code null} while playing
+ */
+<span class="fc" id="L24">public record GameStateDto(</span>
+        String gameId,
+        String status,
+        String level,
+        int turn,
+        int lives,
+        int gemsCollected,
+        Position hero,
+        List&lt;Position&gt; enemies,
+        List&lt;Position&gt; gems,
+        MazeDto maze,
+        int maxLives,
+        ScoreDto score
+) {
+    /**
+     * Nested maze representation expected by the Angular client.
+     *
+     * @param width grid width in cells
+     * @param height grid height in cells
+     * @param cells 2D cell grid
+     * @param loopholePairs paired loophole positions
+     */
+<span class="fc" id="L46">    public record MazeDto(</span>
+            int width,
+            int height,
+            Cell[][] cells,
+            List&lt;List&lt;Position&gt;&gt; loopholePairs
+    ) {
+    }
+
+    /**
+     * End-of-game score summary expected by the Angular client.
+     *
+     * @param gemsCollected total gems collected
+     * @param turns total turns taken
+     * @param livesRemaining lives left at game end
+     * @param elapsedSeconds total elapsed seconds
+     */
+<span class="fc" id="L62">    public record ScoreDto(</span>
+            int gemsCollected,
+            int turns,
+            int livesRemaining,
+            long elapsedSeconds
+    ) {
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

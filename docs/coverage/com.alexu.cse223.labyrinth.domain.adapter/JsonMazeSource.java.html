@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonMazeSource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.adapter</a> &gt; <span class="el_source">JsonMazeSource.java</span></div><h1>JsonMazeSource.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.adapter;
+
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * Loads mazes from JSON resources shipped in the {@code mazes} classpath directory.
+ *
+ * &lt;p&gt;The canonical format stores the grid as an array of symbol strings:
+ *
+ * &lt;pre&gt;{@code
+ * {
+ *   &quot;name&quot;: &quot;Example&quot;,
+ *   &quot;rows&quot;: [
+ *     &quot;#######&quot;,
+ *     &quot;#E...X#&quot;,
+ *     &quot;#######&quot;
+ *   ]
+ * }
+ * }&lt;/pre&gt;
+ *
+ * &lt;p&gt;The {@code rows} array may also be named {@code grid}, {@code cells}, {@code layout},
+ * {@code map}, {@code tiles}, or {@code maze}. Rows can be strings or arrays of
+ * single-character strings / cell names. An empty
+ * {@code loopholes} array is optional; when omitted, {@code L} cells are paired in row-major order.
+ * Loopholes may also be declared explicitly:
+ *
+ * &lt;pre&gt;{@code
+ * &quot;loopholes&quot;: [
+ *   { &quot;from&quot;: [1, 1], &quot;to&quot;: [5, 5] }
+ * ]
+ * }&lt;/pre&gt;
+ *
+ * &lt;p&gt;Every loaded maze is checked by {@link MazeValidator} before it is returned.
+ *
+ * @see MazeSource
+ * @see TextMazeAdapter
+ */
+public class JsonMazeSource implements MazeSource {
+
+    private static final String DEFAULT_DIRECTORY = &quot;mazes&quot;;
+    private static final String EXTENSION = &quot;.json&quot;;
+
+    private final ObjectMapper mapper;
+    private final ClassLoader classLoader;
+    private final String resourceDirectory;
+    private final Path directory;
+    private final MazeValidator validator;
+
+    /**
+     * Creates a source that reads {@code .json} mazes from the {@code mazes} classpath directory.
+     */
+    public JsonMazeSource() {
+<span class="fc" id="L65">        this(new ObjectMapper(), Thread.currentThread().getContextClassLoader(),</span>
+                DEFAULT_DIRECTORY, null, new MazeValidator());
+<span class="fc" id="L67">    }</span>
+
+    /**
+     * Creates a source that reads from the given classpath directory.
+     *
+     * @param resourceDirectory the classpath directory containing JSON mazes; must not be blank
+     */
+    public JsonMazeSource(String resourceDirectory) {
+<span class="nc" id="L75">        this(new ObjectMapper(), Thread.currentThread().getContextClassLoader(),</span>
+                resourceDirectory, null, new MazeValidator());
+<span class="nc" id="L77">    }</span>
+
+    /**
+     * Creates a source that reads from the given file-system directory.
+     *
+     * @param directory the directory containing JSON mazes; must not be {@code null}
+     */
+    public JsonMazeSource(Path directory) {
+<span class="fc" id="L85">        this(new ObjectMapper(), Thread.currentThread().getContextClassLoader(),</span>
+<span class="fc" id="L86">                null, Objects.requireNonNull(directory, &quot;directory&quot;), new MazeValidator());</span>
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * Creates a source with explicit resource resolution and validation settings.
+     *
+     * @param mapper the JSON mapper; must not be {@code null}
+     * @param classLoader the class loader for classpath resources; may be {@code null}
+     * @param resourceDirectory the classpath directory, or {@code null} when using a file directory
+     * @param directory the file-system directory, or {@code null} to use the classpath
+     * @param validator the validator applied to every loaded maze; must not be {@code null}
+     */
+    public JsonMazeSource(ObjectMapper mapper, ClassLoader classLoader, String resourceDirectory,
+<span class="fc" id="L99">                          Path directory, MazeValidator validator) {</span>
+<span class="fc" id="L100">        this.mapper = Objects.requireNonNull(mapper, &quot;mapper&quot;);</span>
+<span class="fc" id="L101">        this.classLoader = classLoader;</span>
+<span class="fc" id="L102">        this.resourceDirectory = resourceDirectory;</span>
+<span class="fc" id="L103">        this.directory = directory;</span>
+<span class="fc" id="L104">        this.validator = Objects.requireNonNull(validator, &quot;validator&quot;);</span>
+<span class="fc" id="L105">    }</span>
+
+    /**
+     * Loads and validates a JSON maze.
+     *
+     * @param mazeId the maze id, with or without the {@code .json} extension; must not be blank
+     * @return the parsed and validated maze, never {@code null}
+     * @throws InvalidMazeException if the file is missing, malformed, or fails validation
+     */
+    @Override
+    public Maze load(String mazeId) {
+<span class="fc" id="L116">        String fileName = MazeResources.fileName(mazeId, EXTENSION);</span>
+        JsonNode root;
+<span class="fc" id="L118">        try (InputStream input = MazeResources.open(</span>
+                this.classLoader, this.resourceDirectory, this.directory, fileName)) {
+<span class="fc" id="L120">            root = this.mapper.readTree(input);</span>
+<span class="fc" id="L121">        } catch (JsonProcessingException e) {</span>
+<span class="fc" id="L122">            throw new InvalidMazeException(&quot;Malformed JSON maze file: &quot; + fileName, e);</span>
+<span class="nc" id="L123">        } catch (IOException e) {</span>
+<span class="nc" id="L124">            throw new InvalidMazeException(&quot;Could not read JSON maze file: &quot; + fileName, e);</span>
+<span class="fc" id="L125">        }</span>
+
+<span class="pc bpc" id="L127" title="3 of 6 branches missed.">        if (root == null || root.isNull() || root.isMissingNode()) {</span>
+<span class="nc" id="L128">            throw new InvalidMazeException(&quot;JSON maze file is empty: &quot; + fileName);</span>
+        }
+
+<span class="fc" id="L131">        List&lt;String&gt; rows = readRows(root, fileName);</span>
+<span class="fc" id="L132">        validateDeclaredSize(root, rows, fileName);</span>
+<span class="fc" id="L133">        List&lt;AsciiMazeParser.LoopholePair&gt; pairs = readLoopholePairs(root, fileName);</span>
+
+<span class="fc" id="L135">        Maze maze = AsciiMazeParser.parse(rows, pairs);</span>
+<span class="fc" id="L136">        this.validator.validate(maze);</span>
+<span class="fc" id="L137">        return maze;</span>
+    }
+
+    private List&lt;String&gt; readRows(JsonNode root, String fileName) {
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        JsonNode rowsNode = root.isArray() ? root : firstField(root,</span>
+                &quot;rows&quot;, &quot;grid&quot;, &quot;cells&quot;, &quot;layout&quot;, &quot;map&quot;, &quot;tiles&quot;, &quot;maze&quot;);
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">        if (rowsNode == null || rowsNode.isNull()) {</span>
+<span class="fc" id="L144">            throw new InvalidMazeException(</span>
+                    &quot;JSON maze must define a rows/grid/cells/layout/map field: &quot; + fileName);
+        }
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        if (rowsNode.isTextual()) {</span>
+<span class="fc" id="L148">            String text = rowsNode.asText();</span>
+<span class="fc" id="L149">            List&lt;String&gt; rows = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">            for (String line : text.split(&quot;\\R&quot;, -1)) {</span>
+<span class="fc" id="L151">                rows.add(line);</span>
+            }
+<span class="pc bpc" id="L153" title="2 of 4 branches missed.">            if (!rows.isEmpty() &amp;&amp; rows.get(rows.size() - 1).isEmpty()) {</span>
+<span class="nc" id="L154">                rows.remove(rows.size() - 1);</span>
+            }
+<span class="fc" id="L156">            return rows;</span>
+        }
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (!rowsNode.isArray()) {</span>
+<span class="nc" id="L159">            throw new InvalidMazeException(</span>
+                    &quot;JSON maze rows must be an array or a string: &quot; + fileName);
+        }
+
+<span class="fc" id="L163">        List&lt;String&gt; rows = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L164" title="All 2 branches covered.">        for (int i = 0; i &lt; rowsNode.size(); i++) {</span>
+<span class="fc" id="L165">            rows.add(readRow(rowsNode.get(i), i, fileName));</span>
+        }
+<span class="fc" id="L167">        return rows;</span>
+    }
+
+    private String readRow(JsonNode rowNode, int rowIndex, String fileName) {
+<span class="fc bfc" id="L171" title="All 2 branches covered.">        if (rowNode.isTextual()) {</span>
+<span class="fc" id="L172">            return rowNode.asText();</span>
+        }
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        if (!rowNode.isArray()) {</span>
+<span class="nc" id="L175">            throw new InvalidMazeException(</span>
+                    &quot;JSON maze row &quot; + rowIndex + &quot; must be a string or an array: &quot; + fileName);
+        }
+
+<span class="fc" id="L179">        StringBuilder row = new StringBuilder();</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (JsonNode cellNode : rowNode) {</span>
+<span class="fc" id="L181">            String token = cellToken(cellNode);</span>
+<span class="pc bpc" id="L182" title="1 of 2 branches missed.">            if (token.length() != 1) {</span>
+<span class="nc" id="L183">                throw new InvalidMazeException(&quot;JSON maze cell at row &quot; + rowIndex</span>
+                        + &quot; must be a single symbol, but was '&quot; + token + &quot;': &quot; + fileName);
+            }
+<span class="fc" id="L186">            row.append(token);</span>
+<span class="fc" id="L187">        }</span>
+<span class="fc" id="L188">        return row.toString();</span>
+    }
+
+    private String cellToken(JsonNode cellNode) {
+<span class="pc bpc" id="L192" title="2 of 4 branches missed.">        if (cellNode == null || cellNode.isNull()) {</span>
+<span class="nc" id="L193">            throw new InvalidMazeException(&quot;JSON maze cells must not be null&quot;);</span>
+        }
+<span class="pc bpc" id="L195" title="1 of 2 branches missed.">        if (cellNode.isTextual()) {</span>
+<span class="fc" id="L196">            String value = cellNode.asText();</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">            if (value.length() == 1) {</span>
+<span class="fc" id="L198">                return value;</span>
+            }
+<span class="pc bpc" id="L200" title="3 of 7 branches missed.">            return switch (value.toUpperCase(Locale.ROOT)) {</span>
+<span class="fc" id="L201">                case &quot;WALL&quot;, &quot;BLOCK&quot; -&gt; &quot;#&quot;;</span>
+<span class="fc" id="L202">                case &quot;FLOOR&quot;, &quot;EMPTY&quot;, &quot;PATH&quot; -&gt; &quot;.&quot;;</span>
+<span class="fc" id="L203">                case &quot;ENTRANCE&quot;, &quot;START&quot; -&gt; &quot;E&quot;;</span>
+<span class="fc" id="L204">                case &quot;EXIT&quot;, &quot;GOAL&quot; -&gt; &quot;X&quot;;</span>
+<span class="nc" id="L205">                case &quot;WELL&quot;, &quot;HOLE&quot; -&gt; &quot;W&quot;;</span>
+<span class="nc" id="L206">                case &quot;LOOPHOLE&quot;, &quot;PORTAL&quot;, &quot;TELEPORT&quot; -&gt; &quot;L&quot;;</span>
+<span class="nc" id="L207">                default -&gt; value;</span>
+            };
+        }
+<span class="nc" id="L210">        throw new InvalidMazeException(&quot;JSON maze cells must be strings, but found &quot;</span>
+<span class="nc" id="L211">                + cellNode.getNodeType());</span>
+    }
+
+    private void validateDeclaredSize(JsonNode root, List&lt;String&gt; rows, String fileName) {
+<span class="pc bpc" id="L215" title="2 of 4 branches missed.">        if (!root.isObject() || rows.isEmpty()) {</span>
+<span class="nc" id="L216">            return;</span>
+        }
+
+<span class="fc" id="L219">        Integer declaredWidth = optionalInt(root, &quot;width&quot;, fileName);</span>
+<span class="fc" id="L220">        Integer declaredHeight = optionalInt(root, &quot;height&quot;, fileName);</span>
+<span class="fc" id="L221">        int actualWidth = rows.get(0).length();</span>
+<span class="fc" id="L222">        int actualHeight = rows.size();</span>
+
+<span class="fc bfc" id="L224" title="All 4 branches covered.">        if (declaredWidth != null &amp;&amp; declaredWidth != actualWidth) {</span>
+<span class="fc" id="L225">            throw new InvalidMazeException(&quot;JSON maze declares width &quot; + declaredWidth</span>
+                    + &quot; but the rows have width &quot; + actualWidth + &quot;: &quot; + fileName);
+        }
+<span class="pc bpc" id="L228" title="1 of 4 branches missed.">        if (declaredHeight != null &amp;&amp; declaredHeight != actualHeight) {</span>
+<span class="nc" id="L229">            throw new InvalidMazeException(&quot;JSON maze declares height &quot; + declaredHeight</span>
+                    + &quot; but the rows have height &quot; + actualHeight + &quot;: &quot; + fileName);
+        }
+<span class="fc" id="L232">    }</span>
+
+    private List&lt;AsciiMazeParser.LoopholePair&gt; readLoopholePairs(JsonNode root, String fileName) {
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        if (!root.isObject()) {</span>
+<span class="nc" id="L236">            return List.of();</span>
+        }
+
+<span class="fc" id="L239">        JsonNode pairsNode = firstField(root, &quot;loopholes&quot;, &quot;portals&quot;, &quot;teleports&quot;);</span>
+<span class="pc bpc" id="L240" title="1 of 4 branches missed.">        if (pairsNode == null || pairsNode.isNull()) {</span>
+<span class="fc" id="L241">            return List.of();</span>
+        }
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">        if (!pairsNode.isArray()) {</span>
+<span class="nc" id="L244">            throw new InvalidMazeException(</span>
+                    &quot;JSON maze loopholes must be an array: &quot; + fileName);
+        }
+
+<span class="fc" id="L248">        List&lt;AsciiMazeParser.LoopholePair&gt; pairs = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L249" title="All 2 branches covered.">        for (JsonNode pairNode : pairsNode) {</span>
+<span class="fc" id="L250">            pairs.add(readLoopholePair(pairNode, fileName));</span>
+<span class="fc" id="L251">        }</span>
+<span class="fc" id="L252">        return pairs;</span>
+    }
+
+    private AsciiMazeParser.LoopholePair readLoopholePair(JsonNode pairNode, String fileName) {
+<span class="fc bfc" id="L256" title="All 2 branches covered.">        if (pairNode.isArray()) {</span>
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">            if (pairNode.size() == 2) {</span>
+<span class="nc" id="L258">                return new AsciiMazeParser.LoopholePair(</span>
+<span class="nc" id="L259">                        readPosition(pairNode.get(0), fileName),</span>
+<span class="nc" id="L260">                        readPosition(pairNode.get(1), fileName));</span>
+            }
+<span class="pc bpc" id="L262" title="1 of 2 branches missed.">            if (pairNode.size() == 4) {</span>
+<span class="fc" id="L263">                return new AsciiMazeParser.LoopholePair(</span>
+<span class="fc" id="L264">                        new Position(readInt(pairNode.get(0), &quot;x1&quot;, fileName),</span>
+<span class="fc" id="L265">                                readInt(pairNode.get(1), &quot;y1&quot;, fileName)),</span>
+<span class="fc" id="L266">                        new Position(readInt(pairNode.get(2), &quot;x2&quot;, fileName),</span>
+<span class="fc" id="L267">                                readInt(pairNode.get(3), &quot;y2&quot;, fileName)));</span>
+            }
+<span class="nc" id="L269">            throw new InvalidMazeException(&quot;A JSON loophole pair must contain two positions or &quot;</span>
+                    + &quot;four coordinates: &quot; + fileName);
+        }
+
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">        if (pairNode.isObject()) {</span>
+<span class="fc" id="L274">            JsonNode from = firstField(pairNode, &quot;from&quot;, &quot;first&quot;, &quot;a&quot;, &quot;source&quot;);</span>
+<span class="fc" id="L275">            JsonNode to = firstField(pairNode, &quot;to&quot;, &quot;second&quot;, &quot;b&quot;, &quot;target&quot;);</span>
+<span class="pc bpc" id="L276" title="2 of 4 branches missed.">            if (from != null &amp;&amp; to != null) {</span>
+<span class="fc" id="L277">                return new AsciiMazeParser.LoopholePair(</span>
+<span class="fc" id="L278">                        readPosition(from, fileName), readPosition(to, fileName));</span>
+            }
+<span class="nc bnc" id="L280" title="All 4 branches missed.">            if (firstField(pairNode, &quot;x1&quot;) != null &amp;&amp; firstField(pairNode, &quot;y1&quot;) != null</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">                    &amp;&amp; firstField(pairNode, &quot;x2&quot;) != null</span>
+<span class="nc bnc" id="L282" title="All 2 branches missed.">                    &amp;&amp; firstField(pairNode, &quot;y2&quot;) != null) {</span>
+<span class="nc" id="L283">                return new AsciiMazeParser.LoopholePair(</span>
+<span class="nc" id="L284">                        new Position(readInt(pairNode.get(&quot;x1&quot;), &quot;x1&quot;, fileName),</span>
+<span class="nc" id="L285">                                readInt(pairNode.get(&quot;y1&quot;), &quot;y1&quot;, fileName)),</span>
+<span class="nc" id="L286">                        new Position(readInt(pairNode.get(&quot;x2&quot;), &quot;x2&quot;, fileName),</span>
+<span class="nc" id="L287">                                readInt(pairNode.get(&quot;y2&quot;), &quot;y2&quot;, fileName)));</span>
+            }
+        }
+
+<span class="nc" id="L291">        throw new InvalidMazeException(&quot;Malformed JSON loophole pair: &quot; + pairNode);</span>
+    }
+
+    private Position readPosition(JsonNode positionNode, String fileName) {
+<span class="pc bpc" id="L295" title="2 of 4 branches missed.">        if (positionNode == null || positionNode.isNull()) {</span>
+<span class="nc" id="L296">            throw new InvalidMazeException(&quot;JSON loophole position must not be null: &quot; + fileName);</span>
+        }
+<span class="pc bpc" id="L298" title="1 of 4 branches missed.">        if (positionNode.isArray() &amp;&amp; positionNode.size() == 2) {</span>
+<span class="fc" id="L299">            return new Position(readInt(positionNode.get(0), &quot;x&quot;, fileName),</span>
+<span class="fc" id="L300">                    readInt(positionNode.get(1), &quot;y&quot;, fileName));</span>
+        }
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">        if (positionNode.isObject()) {</span>
+<span class="fc" id="L303">            JsonNode x = firstField(positionNode, &quot;x&quot;, &quot;col&quot;, &quot;column&quot;);</span>
+<span class="fc" id="L304">            JsonNode y = firstField(positionNode, &quot;y&quot;, &quot;row&quot;);</span>
+<span class="pc bpc" id="L305" title="2 of 4 branches missed.">            if (x != null &amp;&amp; y != null) {</span>
+<span class="fc" id="L306">                return new Position(readInt(x, &quot;x&quot;, fileName), readInt(y, &quot;y&quot;, fileName));</span>
+            }
+        }
+<span class="nc" id="L309">        throw new InvalidMazeException(&quot;A JSON position must be [x, y] or {x, y}: &quot; + fileName);</span>
+    }
+
+    private int readInt(JsonNode node, String field, String fileName) {
+<span class="pc bpc" id="L313" title="3 of 6 branches missed.">        if (node == null || !node.isIntegralNumber() || !node.canConvertToInt()) {</span>
+<span class="nc" id="L314">            throw new InvalidMazeException(&quot;JSON loophole &quot; + field</span>
+                    + &quot; must be an integer: &quot; + fileName);
+        }
+<span class="fc" id="L317">        return node.intValue();</span>
+    }
+
+    private Integer optionalInt(JsonNode root, String field, String fileName) {
+<span class="fc" id="L321">        JsonNode node = root.get(field);</span>
+<span class="pc bpc" id="L322" title="1 of 4 branches missed.">        if (node == null || node.isNull()) {</span>
+<span class="fc" id="L323">            return null;</span>
+        }
+<span class="pc bpc" id="L325" title="2 of 4 branches missed.">        if (!node.isIntegralNumber() || !node.canConvertToInt()) {</span>
+<span class="nc" id="L326">            throw new InvalidMazeException(&quot;JSON maze &quot; + field + &quot; must be an integer: &quot;</span>
+                    + fileName);
+        }
+<span class="fc" id="L329">        return node.intValue();</span>
+    }
+
+    private JsonNode firstField(JsonNode node, String... names) {
+<span class="fc bfc" id="L333" title="All 2 branches covered.">        for (String name : names) {</span>
+<span class="fc" id="L334">            JsonNode value = node.get(name);</span>
+<span class="pc bpc" id="L335" title="1 of 4 branches missed.">            if (value != null &amp;&amp; !value.isNull()) {</span>
+<span class="fc" id="L336">                return value;</span>
+            }
+        }
+<span class="fc" id="L339">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

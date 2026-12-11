@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LevelRegistry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">LevelRegistry.java</span></div><h1>LevelRegistry.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Registry mapping level identifiers to their {@link EnemyMovementStrategy} implementations.
+ *
+ * &lt;p&gt;Preserves registration order when listing available level identifiers.
+ */
+@Component
+public class LevelRegistry {
+
+<span class="fc" id="L17">    private final Map&lt;String, EnemyMovementStrategy&gt; levels = new LinkedHashMap&lt;&gt;();</span>
+
+    /**
+     * Creates a registry populated with the given strategies.
+     *
+     * @param strategies the strategies to register; must not be {@code null}
+     * @throws IllegalStateException if two strategies share the same level identifier
+     * @throws NullPointerException if {@code strategies} or any element in it is {@code null}
+     */
+<span class="fc" id="L26">    public LevelRegistry(List&lt;EnemyMovementStrategy&gt; strategies) {</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        for (EnemyMovementStrategy strategy : strategies) {</span>
+<span class="fc" id="L28">            EnemyMovementStrategy previous = levels.put(strategy.levelId(), strategy);</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">            if (previous != null) {</span>
+<span class="fc" id="L30">                throw new IllegalStateException(&quot;Duplicate level id: &quot; + strategy.levelId());</span>
+            }
+<span class="fc" id="L32">        }</span>
+<span class="fc" id="L33">    }</span>
+
+    /**
+     * Returns the movement strategy registered for the given level identifier.
+     *
+     * @param levelId the level identifier to look up
+     * @return the matching strategy, never {@code null}
+     * @throws IllegalArgumentException if no strategy is registered for {@code levelId}
+     */
+    public EnemyMovementStrategy get(String levelId) {
+<span class="fc" id="L43">        EnemyMovementStrategy strategy = levels.get(levelId);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (strategy == null) {</span>
+<span class="fc" id="L45">            throw new IllegalArgumentException(&quot;Unknown level: &quot; + levelId);</span>
+        }
+<span class="fc" id="L47">        return strategy;</span>
+    }
+
+    /**
+     * Returns an unmodifiable list of all registered level identifiers in registration order.
+     *
+     * @return an unmodifiable list of level identifiers, never {@code null}
+     */
+    public List&lt;String&gt; ids() {
+<span class="fc" id="L56">        return List.copyOf(levels.keySet());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

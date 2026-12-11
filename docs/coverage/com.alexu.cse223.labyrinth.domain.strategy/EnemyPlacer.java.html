@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnemyPlacer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">EnemyPlacer.java</span></div><h1>EnemyPlacer.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.MazeView;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Selects initial spawn positions for enemies in a maze.
+ */
+<span class="fc" id="L17">public class EnemyPlacer {</span>
+
+    private static final int MIN_DISTANCE_FROM_ENTRANCE = 4;
+
+    /**
+     * Chooses distinct enemy spawn positions from eligible floor cells.
+     *
+     * &lt;p&gt;A cell is eligible if it is enemy-walkable, is not an exit, and is at a Manhattan
+     * distance of at least {@code 4} from the maze entrance.
+     *
+     * @param maze the maze view to inspect; must not be {@code null}
+     * @param count the number of enemy positions to select; must be non-negative
+     * @param random the randomness source used to sample positions; must not be {@code null}
+     * @return a list of {@code count} distinct spawn positions, never {@code null}
+     * @throws IllegalArgumentException if {@code count} is negative or fewer than {@code count}
+     *         eligible cells exist
+     * @throws NullPointerException if {@code maze} or {@code random} is {@code null}
+     */
+    public List&lt;Position&gt; choosePositions(MazeView maze, int count, RandomSource random) {
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (count &lt; 0) {</span>
+<span class="fc" id="L37">            throw new IllegalArgumentException(&quot;Enemy count must not be negative: &quot; + count);</span>
+        }
+
+<span class="fc" id="L40">        Position entrance = maze.entrance();</span>
+<span class="fc" id="L41">        List&lt;Position&gt; exits = maze.exits();</span>
+<span class="fc" id="L42">        List&lt;Position&gt; candidates = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        for (Position cell : maze.floorCells()) {</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">            if (maze.isEnemyWalkable(cell)</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">                    &amp;&amp; !exits.contains(cell)</span>
+<span class="fc bfc" id="L46" title="All 2 branches covered.">                    &amp;&amp; manhattan(cell, entrance) &gt;= MIN_DISTANCE_FROM_ENTRANCE) {</span>
+<span class="fc" id="L47">                candidates.add(cell);</span>
+            }
+<span class="fc" id="L49">        }</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (candidates.size() &lt; count) {</span>
+<span class="fc" id="L52">            throw new IllegalArgumentException(&quot;Cannot place &quot; + count</span>
+<span class="fc" id="L53">                    + &quot; enemies: only &quot; + candidates.size() + &quot; suitable cells&quot;);</span>
+        }
+
+<span class="fc" id="L56">        List&lt;Position&gt; chosen = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L57">        Set&lt;Position&gt; blocked = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="fc" id="L59">            List&lt;Position&gt; nonBlocking = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">            for (Position candidate : candidates) {</span>
+<span class="fc" id="L61">                blocked.add(candidate);</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                if (isExitReachableWithout(maze, blocked)) {</span>
+<span class="fc" id="L63">                    nonBlocking.add(candidate);</span>
+                }
+<span class="fc" id="L65">                blocked.remove(candidate);</span>
+<span class="fc" id="L66">            }</span>
+            Position pick;
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (!nonBlocking.isEmpty()) {</span>
+<span class="fc" id="L69">                pick = nonBlocking.get(random.nextInt(nonBlocking.size()));</span>
+<span class="fc" id="L70">                candidates.remove(pick);</span>
+            } else {
+<span class="nc" id="L72">                pick = candidates.remove(random.nextInt(candidates.size()));</span>
+            }
+<span class="fc" id="L74">            chosen.add(pick);</span>
+<span class="fc" id="L75">            blocked.add(pick);</span>
+        }
+<span class="fc" id="L77">        return chosen;</span>
+    }
+
+    private static boolean isExitReachableWithout(MazeView maze, Set&lt;Position&gt; blocked) {
+<span class="fc" id="L81">        Position start = maze.entrance();</span>
+<span class="fc" id="L82">        List&lt;Position&gt; exits = maze.exits();</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if (exits.isEmpty()) {</span>
+<span class="nc" id="L84">            return true;</span>
+        }
+<span class="fc" id="L86">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L87">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L88">        visited.add(start);</span>
+<span class="fc" id="L89">        queue.add(start);</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L91">            Position cur = queue.poll();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (exits.contains(cur)) {</span>
+<span class="fc" id="L93">                return true;</span>
+            }
+<span class="fc" id="L95">            int[][] dirs = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            for (int[] d : dirs) {</span>
+<span class="fc" id="L97">                Position next = new Position(cur.x() + d[0], cur.y() + d[1]);</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                if (!visited.contains(next)</span>
+<span class="fc bfc" id="L99" title="All 2 branches covered.">                        &amp;&amp; !blocked.contains(next)</span>
+<span class="pc bpc" id="L100" title="1 of 4 branches missed.">                        &amp;&amp; (maze.isEnemyWalkable(next) || exits.contains(next))) {</span>
+<span class="fc" id="L101">                    visited.add(next);</span>
+<span class="fc" id="L102">                    queue.add(next);</span>
+                }
+            }
+<span class="fc" id="L105">        }</span>
+<span class="nc" id="L106">        return false;</span>
+    }
+
+    private static int manhattan(Position a, Position b) {
+<span class="fc" id="L110">        return Math.abs(a.x() - b.x()) + Math.abs(a.y() - b.y());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

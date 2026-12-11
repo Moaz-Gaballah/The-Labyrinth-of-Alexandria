@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Compass.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events</a> &gt; <span class="el_source">Compass.java</span></div><h1>Compass.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events;
+
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.List;
+
+/**
+ * Utility class for computing exit proximity and directional bearings on the maze grid.
+ */
+public final class Compass {
+
+    private Compass() {}
+
+    /**
+     * Finds the exit closest to the given position using Euclidean distance.
+     *
+     * &lt;p&gt;Ties are broken by selecting the exit that appears earliest in {@code exits}.
+     *
+     * @param from the reference position; must not be {@code null}
+     * @param exits the candidate exit positions; must not be {@code null} or empty
+     * @return the closest exit position from {@code exits}
+     * @throws IllegalArgumentException if {@code exits} is empty
+     * @throws NullPointerException if {@code from}, {@code exits}, or any element in {@code exits}
+     *         is {@code null}
+     */
+    public static Position nearestExit(Position from, List&lt;Position&gt; exits) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (exits.isEmpty()) {</span>
+<span class="fc" id="L28">            throw new IllegalArgumentException(&quot;Maze has no exits&quot;);</span>
+        }
+<span class="fc" id="L30">        Position nearest = exits.get(0);</span>
+<span class="fc" id="L31">        int nearestDistance = squaredDistance(from, nearest);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (Position exit : exits) {</span>
+<span class="fc" id="L33">            int distance = squaredDistance(from, exit);</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            if (distance &lt; nearestDistance) {</span>
+<span class="fc" id="L35">                nearest = exit;</span>
+<span class="fc" id="L36">                nearestDistance = distance;</span>
+            }
+<span class="fc" id="L38">        }</span>
+<span class="fc" id="L39">        return nearest;</span>
+    }
+
+    /**
+     * Calculates the compass bearing in degrees from one position to another.
+     *
+     * &lt;p&gt;North (decreasing {@code y}) is {@code 0} degrees, and angles increase clockwise in the
+     * range {@code [0, 360)}.
+     *
+     * @param from the starting position; must not be {@code null}
+     * @param to the target position; must not be {@code null}
+     * @return the clockwise bearing in degrees from north, in the range {@code [0, 360)}
+     * @throws NullPointerException if {@code from} or {@code to} is {@code null}
+     */
+    public static double bearing(Position from, Position to) {
+<span class="fc" id="L54">        int dx = to.x() - from.x();</span>
+<span class="fc" id="L55">        int dy = to.y() - from.y();</span>
+<span class="fc" id="L56">        double degrees = Math.toDegrees(Math.atan2(dx, -dy));</span>
+<span class="fc" id="L57">        return (degrees + 360) % 360;</span>
+    }
+
+    private static int squaredDistance(Position a, Position b) {
+<span class="fc" id="L61">        int dx = a.x() - b.x();</span>
+<span class="fc" id="L62">        int dy = a.y() - b.y();</span>
+<span class="fc" id="L63">        return dx * dx + dy * dy;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

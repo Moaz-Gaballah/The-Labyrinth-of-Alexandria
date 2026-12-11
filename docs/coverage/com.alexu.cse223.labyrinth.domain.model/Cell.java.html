@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Cell.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Cell.java</span></div><h1>Cell.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+/**
+ * Defines the terrain and feature types of a single tile in a {@link Maze}.
+ *
+ * &lt;p&gt;The constants have the following gameplay meaning:
+ * &lt;ul&gt;
+ *   &lt;li&gt;{@link #WALL}: impassable for both the hero and enemies.&lt;/li&gt;
+ *   &lt;li&gt;{@link #FLOOR}: normal walkable tile and a valid target for gem spawning and enemy
+ *       placement.&lt;/li&gt;
+ *   &lt;li&gt;{@link #ENTRANCE}: the hero's starting tile; a validated maze has exactly one entrance.
+ *       The hero also respawns here after falling into a well.&lt;/li&gt;
+ *   &lt;li&gt;{@link #EXIT}: the goal tile; entering it wins the game.&lt;/li&gt;
+ *   &lt;li&gt;{@link #WELL}: a trap that costs the hero one life and returns the hero to the
+ *       entrance.&lt;/li&gt;
+ *   &lt;li&gt;{@link #LOOPHOLE}: a portal that teleports the hero to its paired loophole without
+ *       triggering the partner on the same turn.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * @see Maze
+ * @see Maze#cellAt(Position)
+ */
+<span class="fc" id="L23">public enum Cell { WALL, FLOOR, ENTRANCE, EXIT, WELL, LOOPHOLE }</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

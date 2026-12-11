@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HudAdapterImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.adapter</a> &gt; <span class="el_source">HudAdapterImpl.java</span></div><h1>HudAdapterImpl.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.adapter;
+
+import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
+import com.alexu.cse223.labyrinth.api.dto.HudDto;
+import com.alexu.cse223.labyrinth.domain.events.HudState;
+import com.alexu.cse223.labyrinth.domain.model.*;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.*;
+
+/**
+ * Default {@link HudAdapter} implementation mapping domain {@link GameState} and
+ * {@link HudState} snapshots into REST DTOs expected by the Angular client.
+ *
+ * @see HudAdapter
+ * @see HudDto
+ * @see GameStateDto
+ */
+@Component
+<span class="fc" id="L21">public class HudAdapterImpl implements HudAdapter {</span>
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param hudState event-projected HUD state; must not be {@code null}
+     * @param gameState current game state; must not be {@code null}
+     * @return API {@link HudDto}
+     * @throws NullPointerException if {@code hudState} or {@code gameState} is {@code null}
+     */
+    @Override
+    public HudDto toHudDto(HudState hudState, GameState gameState) {
+<span class="fc" id="L33">        Objects.requireNonNull(hudState, &quot;hudState must not be null&quot;);</span>
+<span class="fc" id="L34">        Objects.requireNonNull(gameState, &quot;gameState must not be null&quot;);</span>
+
+<span class="fc" id="L36">        return new HudDto(</span>
+<span class="fc" id="L37">                gameState.status().name(),</span>
+<span class="fc" id="L38">                hudState.lives(),</span>
+                Hero.MAX_LIVES,
+<span class="fc" id="L40">                hudState.position(),</span>
+<span class="fc" id="L41">                hudState.turn(),</span>
+<span class="fc" id="L42">                hudState.bearing(),</span>
+<span class="fc" id="L43">                hudState.gems(),</span>
+<span class="fc" id="L44">                hudState.levelId()</span>
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param gameId non-blank session identifier
+     * @param levelId non-blank active difficulty level identifier
+     * @param state domain game state; must not be {@code null}
+     * @return API {@link GameStateDto}
+     * @throws IllegalArgumentException if {@code gameId} or {@code levelId} is {@code null}/blank
+     * @throws NullPointerException if {@code state} is {@code null}
+     */
+    @Override
+    public GameStateDto toGameStateDto(String gameId, String levelId, GameState state) {
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        if (gameId == null || gameId.isBlank()) {</span>
+<span class="fc" id="L61">            throw new IllegalArgumentException(&quot;gameId must not be blank&quot;);</span>
+        }
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (levelId == null || levelId.isBlank()) {</span>
+<span class="fc" id="L64">            throw new IllegalArgumentException(&quot;levelId must not be blank&quot;);</span>
+        }
+<span class="fc" id="L66">        Objects.requireNonNull(state, &quot;state must not be null&quot;);</span>
+
+<span class="fc" id="L68">        List&lt;Position&gt; enemyPositions = state.enemies().stream()</span>
+<span class="fc" id="L69">                .map(Enemy::position)</span>
+<span class="fc" id="L70">                .toList();</span>
+
+<span class="fc" id="L72">        List&lt;Position&gt; gemPositions = state.gems().stream()</span>
+<span class="fc" id="L73">                .map(Gem::position)</span>
+<span class="fc" id="L74">                .toList();</span>
+
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        GameStateDto.ScoreDto score = (state.status() == GameStatus.IN_PROGRESS)</span>
+<span class="fc" id="L77">                ? null</span>
+<span class="fc" id="L78">                : new GameStateDto.ScoreDto(</span>
+<span class="fc" id="L79">                state.hero().gemsCollected(),</span>
+<span class="fc" id="L80">                state.turn(),</span>
+<span class="fc" id="L81">                state.hero().lives(),</span>
+<span class="fc" id="L82">                state.elapsed(Instant.now()).getSeconds()</span>
+        );
+
+
+<span class="fc" id="L86">        return new GameStateDto(</span>
+                gameId,
+<span class="fc" id="L88">                state.status().name(),</span>
+                levelId,
+<span class="fc" id="L90">                state.turn(),</span>
+<span class="fc" id="L91">                state.hero().lives(),</span>
+<span class="fc" id="L92">                state.hero().gemsCollected(),</span>
+<span class="fc" id="L93">                state.hero().position(),</span>
+                enemyPositions,
+                gemPositions,
+<span class="fc" id="L96">                toMazeDto(state.maze()),</span>
+                Hero.MAX_LIVES,
+                score
+        );
+    }
+
+    private GameStateDto.MazeDto toMazeDto(Maze maze) {
+<span class="fc" id="L103">        int width = maze.width();</span>
+<span class="fc" id="L104">        int height = maze.height();</span>
+<span class="fc" id="L105">        Cell[][] cells = new Cell[height][width];</span>
+<span class="fc" id="L106">        List&lt;List&lt;Position&gt;&gt; loopholePairs = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L107">        Set&lt;Position&gt; seenLoopholes = new HashSet&lt;&gt;();</span>
+
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int y = 0; y &lt; height; y++) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            for (int x = 0; x &lt; width; x++) {</span>
+<span class="fc" id="L111">                Position pos = new Position(x, y);</span>
+<span class="fc" id="L112">                Cell cell = maze.cellAt(pos);</span>
+<span class="fc" id="L113">                cells[y][x] = cell;</span>
+
+<span class="fc bfc" id="L115" title="All 4 branches covered.">                if (cell == Cell.LOOPHOLE &amp;&amp; !seenLoopholes.contains(pos)) {</span>
+<span class="fc" id="L116">                    Position partner = maze.partnerOf(pos);</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">                    if (partner != null) {</span>
+<span class="fc" id="L118">                        loopholePairs.add(List.of(pos, partner));</span>
+<span class="fc" id="L119">                        seenLoopholes.add(pos);</span>
+<span class="fc" id="L120">                        seenLoopholes.add(partner);</span>
+                    }
+                }
+            }
+        }
+
+<span class="fc" id="L126">        return new GameStateDto.MazeDto(width, height, cells, List.copyOf(loopholePairs));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GameController.java</span></div><h1>GameController.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.api.dto.CreateGameRequest;
+import com.alexu.cse223.labyrinth.api.dto.DomainEventDto;
+import com.alexu.cse223.labyrinth.api.dto.GameStateDto;
+import com.alexu.cse223.labyrinth.api.dto.HudDto;
+import com.alexu.cse223.labyrinth.api.dto.MoveRequest;
+import com.alexu.cse223.labyrinth.api.dto.MoveResponse;
+import com.alexu.cse223.labyrinth.domain.adapter.HudAdapter;
+import com.alexu.cse223.labyrinth.domain.events.EventLog;
+import com.alexu.cse223.labyrinth.domain.events.GameEnded;
+import com.alexu.cse223.labyrinth.domain.events.GameEvent;
+import com.alexu.cse223.labyrinth.domain.events.GemCollected;
+import com.alexu.cse223.labyrinth.domain.events.HeroMoved;
+import com.alexu.cse223.labyrinth.domain.events.HudState;
+import com.alexu.cse223.labyrinth.domain.events.LifeLost;
+import com.alexu.cse223.labyrinth.domain.events.TeleportedThroughLoophole;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.MazeInfo;
+import com.alexu.cse223.labyrinth.facade.GameFacade;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * REST controller exposing maze catalogue and game session endpoints under {@code /api}.
+ *
+ * &lt;p&gt;Delegates all game operations to {@link GameFacade} and converts domain responses via
+ * {@link HudAdapter}.
+ *
+ * @see GameFacade
+ * @see HudAdapter
+ */
+@RestController
+@RequestMapping(&quot;/api&quot;)
+public class GameController {
+
+    private final GameFacade gameFacade;
+    private final HudAdapter hudAdapter;
+    private final EventLog eventLog;
+
+    /**
+     * Creates the controller wired with the game facade and DTO adapter.
+     *
+     * @param gameFacade facade entry point into the domain layer
+     * @param hudAdapter adapter converting domain models to REST DTOs
+     */
+    public GameController(GameFacade gameFacade, HudAdapter hudAdapter) {
+<span class="nc" id="L59">        this(gameFacade, hudAdapter, null);</span>
+<span class="nc" id="L60">    }</span>
+
+    @Autowired
+    public GameController(
+            GameFacade gameFacade,
+            HudAdapter hudAdapter,
+            @Autowired(required = false) EventLog eventLog
+<span class="fc" id="L67">    ) {</span>
+<span class="fc" id="L68">        this.gameFacade = gameFacade;</span>
+<span class="fc" id="L69">        this.hudAdapter = hudAdapter;</span>
+<span class="fc" id="L70">        this.eventLog = eventLog;</span>
+<span class="fc" id="L71">    }</span>
+
+    /**
+     * Lists all available mazes in the catalogue.
+     *
+     * @return list of {@link MazeInfo} entries
+     */
+    @GetMapping(&quot;/mazes&quot;)
+    public List&lt;MazeInfo&gt; listMazes() {
+<span class="fc" id="L80">        return gameFacade.listMazes();</span>
+    }
+
+    /**
+     * Starts a new game session and returns its initial state.
+     *
+     * @param request validated game creation parameters
+     * @return initial {@link GameStateDto}
+     */
+    @PostMapping(&quot;/games&quot;)
+    @ResponseStatus(HttpStatus.CREATED)
+    public GameStateDto startGame(@Valid @RequestBody CreateGameRequest request) {
+<span class="fc" id="L92">        String gameId = gameFacade.startGame(</span>
+<span class="fc" id="L93">                request.playerName(),</span>
+<span class="fc" id="L94">                request.mazeId(),</span>
+<span class="fc" id="L95">                request.level(),</span>
+<span class="fc" id="L96">                request.seed()</span>
+        );
+<span class="fc" id="L98">        GameState state = gameFacade.getGame(gameId);</span>
+<span class="fc" id="L99">        return hudAdapter.toGameStateDto(gameId, request.level(), state);</span>
+    }
+
+    /**
+     * Retrieves the current state of an existing game session.
+     *
+     * @param id game session identifier
+     * @return current {@link GameStateDto}
+     */
+    @GetMapping(&quot;/games/{id}&quot;)
+    public GameStateDto getGame(@PathVariable String id) {
+<span class="fc" id="L110">        GameState state = gameFacade.getGame(id);</span>
+<span class="fc" id="L111">        String levelId = gameFacade.getSessionConfig(id).levelId();</span>
+<span class="fc" id="L112">        return hudAdapter.toGameStateDto(id, levelId, state);</span>
+    }
+
+    /**
+     * Executes one hero move in the given game session.
+     *
+     * @param id game session identifier
+     * @param request validated movement direction
+     * @return {@link MoveResponse} containing the updated {@link GameStateDto} and turn events
+     */
+    @PostMapping(&quot;/games/{id}/moves&quot;)
+    public MoveResponse move(@PathVariable String id, @Valid @RequestBody MoveRequest request) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (eventLog != null) {</span>
+<span class="nc" id="L125">            eventLog.drain();</span>
+        }
+<span class="fc" id="L127">        GameState state = gameFacade.move(id, request.direction());</span>
+<span class="fc" id="L128">        String levelId = gameFacade.getSessionConfig(id).levelId();</span>
+<span class="fc" id="L129">        GameStateDto dto = hudAdapter.toGameStateDto(id, levelId, state);</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        List&lt;DomainEventDto&gt; events = (eventLog == null)</span>
+<span class="fc" id="L131">                ? List.of()</span>
+<span class="pc" id="L132">                : eventLog.drain().stream().map(GameController::toEventDto).toList();</span>
+<span class="fc" id="L133">        return new MoveResponse(dto, events);</span>
+    }
+
+    private static DomainEventDto toEventDto(GameEvent event) {
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        if (event instanceof HeroMoved e) {</span>
+<span class="nc" id="L138">            return new DomainEventDto(&quot;HeroMoved&quot;,</span>
+<span class="nc" id="L139">                    java.util.Map.of(&quot;from&quot;, e.from(), &quot;to&quot;, e.to(), &quot;turn&quot;, e.turn()));</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        } else if (event instanceof LifeLost e) {</span>
+<span class="nc" id="L141">            return new DomainEventDto(&quot;LifeLost&quot;,</span>
+<span class="nc" id="L142">                    java.util.Map.of(&quot;respawn&quot;, e.respawn(), &quot;livesLeft&quot;, e.livesLeft()));</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        } else if (event instanceof GemCollected e) {</span>
+<span class="nc" id="L144">            return new DomainEventDto(&quot;GemCollected&quot;,</span>
+<span class="nc" id="L145">                    java.util.Map.of(&quot;gems&quot;, e.gems(), &quot;livesLeft&quot;, e.livesLeft()));</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        } else if (event instanceof TeleportedThroughLoophole e) {</span>
+<span class="nc" id="L147">            return new DomainEventDto(&quot;TeleportedThroughLoophole&quot;,</span>
+<span class="nc" id="L148">                    java.util.Map.of(&quot;from&quot;, e.from(), &quot;to&quot;, e.to()));</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        } else if (event instanceof GameEnded e) {</span>
+<span class="nc" id="L150">            return new DomainEventDto(&quot;GameEnded&quot;,</span>
+<span class="nc" id="L151">                    java.util.Map.of(&quot;won&quot;, e.won(), &quot;turns&quot;, e.turns()));</span>
+        }
+<span class="nc" id="L153">        return new DomainEventDto(event.getClass().getSimpleName(), java.util.Map.of());</span>
+    }
+
+    /**
+     * Retrieves the HUD snapshot for an existing game session.
+     *
+     * @param id game session identifier
+     * @return current {@link HudDto}
+     */
+    @GetMapping(&quot;/games/{id}/hud&quot;)
+    public HudDto getHud(@PathVariable String id) {
+<span class="fc" id="L164">        HudState hud = gameFacade.getHud(id);</span>
+<span class="fc" id="L165">        GameState state = gameFacade.getGame(id);</span>
+<span class="fc" id="L166">        return hudAdapter.toHudDto(hud, state);</span>
+    }
+
+    /**
+     * Restarts an existing game session with its original maze, level, and seed.
+     *
+     * @param id game session identifier
+     * @return reset {@link GameStateDto}
+     */
+    @PostMapping(&quot;/games/{id}/restart&quot;)
+    public GameStateDto restart(@PathVariable String id) {
+<span class="fc" id="L177">        GameState state = gameFacade.restart(id);</span>
+<span class="fc" id="L178">        String levelId = gameFacade.getSessionConfig(id).levelId();</span>
+<span class="fc" id="L179">        return hudAdapter.toGameStateDto(id, levelId, state);</span>
+    }
+
+    /**
+     * Deletes an existing game session.
+     *
+     * @param id game session identifier
+     */
+    @DeleteMapping(&quot;/games/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteGame(@PathVariable String id) {
+<span class="fc" id="L190">        gameFacade.deleteGame(id);</span>
+<span class="fc" id="L191">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

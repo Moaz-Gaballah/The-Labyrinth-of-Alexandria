@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.adapter</a> &gt; <span class="el_source">MazeValidator.java</span></div><h1>MazeValidator.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.adapter;
+
+import com.alexu.cse223.labyrinth.domain.model.Cell;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Validates that a maze satisfies the invariants required by a playable game.
+ *
+ * &lt;p&gt;A valid maze contains exactly one entrance, at least one exit, and every exit can be reached
+ * from the entrance. Reachability considers the four cardinal neighbours and respects walls. When
+ * the search reaches a loophole, its partner is reached as well because a loophole teleports the
+ * hero.
+ *
+ * @see Maze
+ * @see InvalidMazeException
+ */
+<span class="fc" id="L27">public class MazeValidator {</span>
+
+    /**
+     * Validates the supplied maze.
+     *
+     * @param maze the maze to validate; must not be {@code null}
+     * @throws InvalidMazeException if the maze has no entrance, more than one entrance, no exits,
+     *     or an exit that cannot be reached from the entrance
+     * @throws NullPointerException if {@code maze} is {@code null}
+     */
+    public void validate(Maze maze) {
+<span class="fc" id="L38">        Objects.requireNonNull(maze, &quot;maze&quot;);</span>
+
+<span class="fc" id="L40">        Position entrance = findEntrance(maze);</span>
+<span class="fc" id="L41">        List&lt;Position&gt; exits = maze.exits();</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (exits.isEmpty()) {</span>
+<span class="fc" id="L43">            throw new InvalidMazeException(&quot;Maze must contain at least one exit&quot;);</span>
+        }
+
+<span class="fc" id="L46">        Set&lt;Position&gt; reachable = reachableFrom(maze, entrance);</span>
+<span class="fc" id="L47">        List&lt;Position&gt; unreachable = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (Position exit : exits) {</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">            if (!reachable.contains(exit)) {</span>
+<span class="fc" id="L50">                unreachable.add(exit);</span>
+            }
+<span class="fc" id="L52">        }</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!unreachable.isEmpty()) {</span>
+<span class="fc" id="L54">            throw new InvalidMazeException(&quot;Exit(s) cannot be reached from the entrance &quot;</span>
+                    + entrance + &quot;: &quot; + unreachable);
+        }
+<span class="fc" id="L57">    }</span>
+
+    private Position findEntrance(Maze maze) {
+<span class="fc" id="L60">        Position entrance = null;</span>
+<span class="fc" id="L61">        int count = 0;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        for (int y = 0; y &lt; maze.height(); y++) {</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (int x = 0; x &lt; maze.width(); x++) {</span>
+<span class="fc" id="L64">                Position position = new Position(x, y);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                if (maze.cellAt(position) == Cell.ENTRANCE) {</span>
+<span class="fc" id="L66">                    count++;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">                    if (entrance == null) {</span>
+<span class="fc" id="L68">                        entrance = position;</span>
+                    }
+                }
+            }
+        }
+
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (count != 1) {</span>
+<span class="fc" id="L75">            throw new InvalidMazeException(</span>
+                    &quot;Maze must contain exactly one entrance, found &quot; + count);
+        }
+<span class="fc" id="L78">        return entrance;</span>
+    }
+
+    private Set&lt;Position&gt; reachableFrom(Maze maze, Position start) {
+<span class="fc" id="L82">        Set&lt;Position&gt; visited = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L83">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L84">        visited.add(start);</span>
+<span class="fc" id="L85">        queue.add(start);</span>
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L88">            Position current = queue.removeFirst();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (Direction direction : Direction.values()) {</span>
+<span class="fc" id="L90">                Position next = step(current, direction);</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                if (maze.contains(next)</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                        &amp;&amp; maze.cellAt(next) != Cell.WALL</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">                        &amp;&amp; visited.add(next)) {</span>
+<span class="fc" id="L94">                    queue.addLast(next);</span>
+                }
+            }
+
+<span class="fc bfc" id="L98" title="All 2 branches covered.">            if (maze.cellAt(current) == Cell.LOOPHOLE) {</span>
+<span class="fc" id="L99">                Position partner = maze.partnerOf(current);</span>
+<span class="pc bpc" id="L100" title="2 of 4 branches missed.">                if (partner != null &amp;&amp; maze.contains(partner)</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">                        &amp;&amp; maze.cellAt(partner) != Cell.WALL</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                        &amp;&amp; visited.add(partner)) {</span>
+<span class="fc" id="L103">                    queue.addLast(partner);</span>
+                }
+            }
+<span class="fc" id="L106">        }</span>
+<span class="fc" id="L107">        return visited;</span>
+    }
+
+    private Position step(Position position, Direction direction) {
+<span class="fc bfc" id="L111" title="All 4 branches covered.">        return switch (direction) {</span>
+<span class="fc" id="L112">            case UP -&gt; new Position(position.x(), position.y() - 1);</span>
+<span class="fc" id="L113">            case DOWN -&gt; new Position(position.x(), position.y() + 1);</span>
+<span class="fc" id="L114">            case LEFT -&gt; new Position(position.x() - 1, position.y());</span>
+<span class="fc" id="L115">            case RIGHT -&gt; new Position(position.x() + 1, position.y());</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

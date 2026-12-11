@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Maze.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Maze.java</span></div><h1>Maze.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Represents an immutable rectangular labyrinth grid with paired loopholes.
+ *
+ * &lt;p&gt;The grid uses row-major indexing: {@code grid[y][x]}, where {@code x} is the column and
+ * {@code y} is the row. The constructor copies the supplied grid and loophole map, so later
+ * changes to the input arrays or map do not affect this instance.
+ *
+ * &lt;p&gt;The class is immutable after construction and can therefore be shared between threads.
+ *
+ * @see MazeView
+ * @see Cell
+ * @see Position
+ */
+public class Maze implements MazeView {
+
+    private final Cell[][] grid;
+    private final Map&lt;Position, Position&gt; loopholes;
+    private final int width;
+    private final int height;
+    private final Position entrance;
+    private final List&lt;Position&gt; exits;
+    private final List&lt;Position&gt; floorCells;
+
+    /**
+     * Creates a maze from a grid and a bidirectional loophole mapping.
+     *
+     * &lt;p&gt;The constructor scans the grid once to cache the entrance, exits, and floor cells in
+     * row-major order.
+     *
+     * @param grid a non-empty rectangular grid; must not be {@code null} and must not contain
+     *     {@code null} rows or cells
+     * @param loopholes a bidirectional mapping of loophole positions to their partners; may be
+     *     {@code null}, which is treated as an empty map
+     * @throws IllegalArgumentException if {@code grid} has no rows, a row has no columns, or the
+     *     rows have different lengths
+     * @throws NullPointerException if {@code grid}, a row, or a cell is {@code null}, or if
+     *     {@code loopholes} contains a {@code null} key or value
+     */
+<span class="fc" id="L46">    public Maze(Cell[][] grid, Map&lt;Position, Position&gt; loopholes) {</span>
+<span class="fc" id="L47">        Objects.requireNonNull(grid, &quot;grid&quot;);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (grid.length == 0) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;grid must have at least one row&quot;);</span>
+        }
+
+<span class="fc" id="L52">        Cell[] firstRow = Objects.requireNonNull(grid[0], &quot;grid row 0&quot;);</span>
+<span class="fc" id="L53">        int columns = firstRow.length;</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (columns == 0) {</span>
+<span class="fc" id="L55">            throw new IllegalArgumentException(&quot;grid rows must have at least one column&quot;);</span>
+        }
+
+<span class="fc" id="L58">        Cell[][] copiedGrid = new Cell[grid.length][columns];</span>
+<span class="fc" id="L59">        List&lt;Position&gt; foundExits = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L60">        List&lt;Position&gt; foundFloorCells = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L61">        Position foundEntrance = null;</span>
+
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int y = 0; y &lt; grid.length; y++) {</span>
+<span class="fc" id="L64">            Cell[] row = Objects.requireNonNull(grid[y], &quot;grid row &quot; + y);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">            if (row.length != columns) {</span>
+<span class="fc" id="L66">                throw new IllegalArgumentException(</span>
+                        &quot;grid must be rectangular: row &quot; + y + &quot; has length &quot; + row.length
+                                + &quot;, expected &quot; + columns);
+            }
+
+<span class="fc" id="L71">            copiedGrid[y] = new Cell[columns];</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (int x = 0; x &lt; columns; x++) {</span>
+<span class="fc" id="L73">                Cell cell = Objects.requireNonNull(row[x], &quot;grid cell at (&quot; + x + &quot;, &quot; + y + &quot;)&quot;);</span>
+<span class="fc" id="L74">                copiedGrid[y][x] = cell;</span>
+
+<span class="fc" id="L76">                Position position = new Position(x, y);</span>
+<span class="fc bfc" id="L77" title="All 4 branches covered.">                switch (cell) {</span>
+                    case ENTRANCE -&gt; {
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                        if (foundEntrance == null) {</span>
+<span class="fc" id="L80">                            foundEntrance = position;</span>
+                        }
+                    }
+<span class="fc" id="L83">                    case EXIT -&gt; foundExits.add(position);</span>
+<span class="fc" id="L84">                    case FLOOR -&gt; foundFloorCells.add(position);</span>
+                    default -&gt; {
+                        // WALL, WELL and LOOPHOLE are not cached as exits/floor/entrance.
+                    }
+                }
+            }
+        }
+
+<span class="fc" id="L92">        this.grid = copiedGrid;</span>
+<span class="fc" id="L93">        this.width = columns;</span>
+<span class="fc" id="L94">        this.height = grid.length;</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        this.loopholes = Map.copyOf(loopholes == null ? Map.of() : loopholes);</span>
+<span class="fc" id="L96">        this.entrance = foundEntrance;</span>
+<span class="fc" id="L97">        this.exits = List.copyOf(foundExits);</span>
+<span class="fc" id="L98">        this.floorCells = List.copyOf(foundFloorCells);</span>
+<span class="fc" id="L99">    }</span>
+
+    /**
+     * Returns the number of columns in the maze.
+     *
+     * @return the width, always positive
+     */
+    public int width() {
+<span class="fc" id="L107">        return this.width;</span>
+    }
+
+    /**
+     * Returns the number of rows in the maze.
+     *
+     * @return the height, always positive
+     */
+    public int height() {
+<span class="fc" id="L116">        return this.height;</span>
+    }
+
+    /**
+     * Returns whether the given position lies inside the maze bounds.
+     *
+     * @param position the position to test; may be {@code null}
+     * @return {@code true} if {@code position} is non-null, its column is in
+     *     {@code [0, width)}, and its row is in {@code [0, height)}; otherwise {@code false}
+     */
+    public boolean contains(Position position) {
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        return position != null</span>
+<span class="fc bfc" id="L128" title="All 4 branches covered.">                &amp;&amp; position.x() &gt;= 0 &amp;&amp; position.x() &lt; this.width</span>
+<span class="fc bfc" id="L129" title="All 4 branches covered.">                &amp;&amp; position.y() &gt;= 0 &amp;&amp; position.y() &lt; this.height;</span>
+    }
+
+    /**
+     * Returns the cell at the given position.
+     *
+     * @param position the position to inspect; must not be {@code null}
+     * @return the cell at {@code position}, never {@code null}
+     * @throws IllegalArgumentException if {@code position} is {@code null} or outside the maze
+     */
+    public Cell cellAt(Position position) {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (!contains(position)) {</span>
+<span class="fc" id="L141">            throw new IllegalArgumentException(&quot;Position is outside the maze: &quot; + position);</span>
+        }
+<span class="fc" id="L143">        return this.grid[position.y()][position.x()];</span>
+    }
+
+    /**
+     * Returns the position paired with the given loophole, if a pairing exists.
+     *
+     * @param loophole the loophole position to query; must not be {@code null}
+     * @return the paired position, or {@code null} if no pairing exists
+     * @throws NullPointerException if {@code loophole} is {@code null}
+     */
+    public Position partnerOf(Position loophole) {
+<span class="fc" id="L154">        Objects.requireNonNull(loophole, &quot;loophole&quot;);</span>
+<span class="fc" id="L155">        return this.loopholes.get(loophole);</span>
+    }
+
+    /**
+     * Returns whether an enemy may enter the given position.
+     *
+     * &lt;p&gt;A position is walkable when it lies inside the maze and is not a {@link Cell#WALL}.
+     *
+     * @param position the position to test; may be {@code null}
+     * @return {@code true} if the position is in bounds and not a wall, otherwise {@code false}
+     */
+    @Override
+    public boolean isEnemyWalkable(Position position) {
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        if (!contains(position)) {</span>
+<span class="fc" id="L169">            return false;</span>
+        }
+<span class="fc" id="L171">        Cell cell = cellAt(position);</span>
+<span class="pc bpc" id="L172" title="2 of 6 branches missed.">        return cell != Cell.WALL &amp;&amp; cell != Cell.WELL &amp;&amp; cell != Cell.LOOPHOLE;</span>
+    }
+
+    /**
+     * Returns all floor positions in row-major order.
+     *
+     * @return an unmodifiable list of floor positions, never {@code null}
+     */
+    @Override
+    public List&lt;Position&gt; floorCells() {
+<span class="fc" id="L182">        return this.floorCells;</span>
+    }
+
+    /**
+     * Returns the maze's entrance position.
+     *
+     * &lt;p&gt;If the grid contains more than one entrance, the first one encountered in row-major
+     * order is returned.
+     *
+     * @return the cached entrance position, never {@code null}
+     * @throws IllegalStateException if the maze has no entrance
+     */
+    @Override
+    public Position entrance() {
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (this.entrance == null) {</span>
+<span class="fc" id="L197">            throw new IllegalStateException(&quot;Maze has no entrance&quot;);</span>
+        }
+<span class="fc" id="L199">        return this.entrance;</span>
+    }
+
+    /**
+     * Returns all exit positions in row-major order.
+     *
+     * @return an unmodifiable list of exit positions, never {@code null}
+     */
+    @Override
+    public List&lt;Position&gt; exits() {
+<span class="fc" id="L209">        return this.exits;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
