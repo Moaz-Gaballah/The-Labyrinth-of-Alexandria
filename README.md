@@ -2,7 +2,7 @@
 
 **The Labyrinth of Alexandria** is a turn-based maze-escape game built with a **Spring Boot (Java 17)** domain-driven backend and an **Angular 22** single-page frontend. Players enter the catacombs of Kom El-Shoqafa, evade patrolling guardians and wells, teleport through paired loopholes, collect gems for extra lives, and navigate toward the exit using a live event-driven compass HUD.
 
-- **Presentation Video:** `[Link to 10-minute presentation video]` *(add final upload URL before submission)*
+- **Presentation Video:** `[Link to 10-minute presentation video]` 
 - **Project Report:** [`docs/report.pdf`](docs/report.pdf)
 - **Backend Documentation:** [`server/README.md`](server/README.md)
 - **Frontend Documentation:** [`client/README.md`](client/README.md)
