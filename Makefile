@@ -21,10 +21,10 @@ dev: ## Run both Angular and Spring Boot concurrently
 	(cd $(BACKEND_DIR) && $(BACK_CMD)) & \
 	wait
 
-dev-back: ## Run only Spring Boot backend
+back: ## Run only Spring Boot backend
 	cd $(BACKEND_DIR) && $(BACK_CMD)
 
-dev-front: ## Run only Angular frontend
+front: ## Run only Angular frontend
 	cd $(FRONTEND_DIR) && npm start
 
 swagger: ## Open Swagger UI in browser
