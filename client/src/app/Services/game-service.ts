@@ -40,17 +40,15 @@ export class GameService {
      }
 
      clearGame() {
+          const id = this.state()?.gameId;
           this.playerName.set('');
           this.error.set(null);
           this.state.set(null);
           this.hud.set(null);
-          const id = this.state()?.gameId;
-          if (id) this.deleteGame(id).subscribe();
+          this.hudSub?.unsubscribe();
           sessionStorage.removeItem('gameId');
           sessionStorage.removeItem('playerName');
-          this.hudSub?.unsubscribe();
-          this.state.set(null);
-          this.hud.set(null);
+          if (id) this.deleteGame(id).subscribe();
      }
 
      restoreGame(): Observable<boolean> {

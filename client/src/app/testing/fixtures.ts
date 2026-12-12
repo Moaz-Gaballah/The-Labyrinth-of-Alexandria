@@ -40,7 +40,9 @@ export function makeState(overrides: Partial<GameStateDto> = {}): GameStateDto {
 
 export function makeHud(overrides: Partial<HudDto> = {}): HudDto {
   return {
+    status: 'IN_PROGRESS',
     lives: 3,
+    maxLives: 5,
     position: { x: 1, y: 1 },
     turn: 0,
     bearingDegrees: 0,
