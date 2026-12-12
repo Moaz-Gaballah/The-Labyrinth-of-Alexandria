@@ -232,7 +232,6 @@ public class GameFacadeImpl implements GameFacade {
         SessionConfig config = requireConfig(gameId);
 
         levelRegistry.get(config.levelId());
-        // TODO: use strategy.enemyCount() once Member B adds it to EnemyMovementStrategy
         GameState resetState = buildInitialState(config.mazeId(), DEFAULT_ENEMY_COUNT, config.seed());
         return gameRepository.save(gameId, resetState);
     }
