@@ -10,7 +10,7 @@ import { Level, MazeSummaryDto } from '../../models/game-model';
   styleUrl: './level-select.css',
   templateUrl: './level-select.html',
 })
-export class LEVELSELECT implements OnInit{
+export class LEVELSELECT implements OnInit, OnDestroy {
   private router = inject(Router);
   game = inject(GameService);
   mazes = signal<MazeSummaryDto[]>([]);
@@ -43,7 +43,7 @@ export class LEVELSELECT implements OnInit{
       });
   }
 
-  ngOnDestroy() { this.bgm.nativeElement.pause(); }
+  ngOnDestroy() { this.bgm?.nativeElement?.pause(); }
 
   chooseLevel(level: Level) {
     this.selectedLevel.set(level);

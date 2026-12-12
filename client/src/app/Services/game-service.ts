@@ -40,6 +40,10 @@ export class GameService {
      }
 
      clearGame() {
+          this.playerName.set('');
+          this.error.set(null);
+          this.state.set(null);
+          this.hud.set(null);
           const id = this.state()?.gameId;
           if (id) this.deleteGame(id).subscribe();
           sessionStorage.removeItem('gameId');

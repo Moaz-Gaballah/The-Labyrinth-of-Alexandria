@@ -34,10 +34,12 @@ export interface GameStateDto {
 }
 
 export interface HudDto {
+  status: GameStatus;
   lives: number;
+  maxLives: number;
   position: Position;
   turn: number;
-  bearingDegrees: number;  
+  bearingDegrees: number;
   gemsCollected: number;
   level: Level;
 }

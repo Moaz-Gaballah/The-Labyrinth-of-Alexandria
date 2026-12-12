@@ -13,6 +13,7 @@ export class GAMEOVER {
   private router = inject(Router);
 
   constructor() {
+    
     if (!this.game.state()) {
       this.game.restoreGame().subscribe(ok => {
         if (!ok) this.router.navigate(['/']);
