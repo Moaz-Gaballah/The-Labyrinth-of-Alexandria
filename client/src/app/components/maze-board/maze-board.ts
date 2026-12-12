@@ -1,6 +1,4 @@
 import { Component, computed, DestroyRef, effect, HostListener, inject, input } from '@angular/core';
-import { GameStateDto } from '../../Mock/game-model';
-import { MOCK_STATE } from '../../Mock/mock-data'
 import { HUD } from '../hud/hud';
 import { GameService } from '../../Services/game-service';
 import { Router } from '@angular/router';

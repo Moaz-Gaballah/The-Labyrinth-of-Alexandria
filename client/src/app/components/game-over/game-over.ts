@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { GameOverData, MOCK_GAME_OVER } from '../../Mock/game-over-data'
 import { GameService } from '../../Services/game-service';
 import { Router } from '@angular/router';
 
